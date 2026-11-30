@@ -1,5 +1,7 @@
 from django.db import models
+from django.contrib.auth.models import User
 from django.utils import timezone
+
 
 # 1. MODELO DE HERRAMIENTAS / ACTIVOS
 class Herramienta(models.Model):
@@ -12,7 +14,7 @@ class Herramienta(models.Model):
 
     codigo_interno = models.CharField(max_length=50, unique=True, verbose_name="Código de Activo")
     nombre = models.CharField(max_length=150, verbose_name="Nombre de Herramienta")
-    categoria = models.CharField(max_length=100, verbose_name="Categoría (Ej. Eléctrica, Pesada)")
+    categoria = models.CharField(max_length=100, verbose_name="Categoría (Ej. Maquinaria Pesada, Eléctrica)")
     bodega_obra = models.CharField(max_length=120, default="Bodega Central", verbose_name="Bodega / Obra Actual")
     estado = models.CharField(max_length=20, choices=ESTADOS_ACTIVO, default='DISPONIBLE')
     tarifa_diaria = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -29,8 +31,9 @@ class Herramienta(models.Model):
         return f"[{self.codigo_interno}] {self.nombre} - {self.get_estado_display()}"
 
 
-# 2. MODELO DE SUBCONTRATISTAS / RESPONSABLES DE OBRA
+# 2. MODELO DE SUBCONTRATISTAS / CLIENTES
 class Contratista(models.Model):
+    user = models.OneToOneField(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='contratista_perfil')
     rut = models.CharField(max_length=20, unique=True, verbose_name="RUT Empresa/Contratista")
     nombre_empresa = models.CharField(max_length=150, verbose_name="Empresa Subcontratista")
     responsable_obra = models.CharField(max_length=150, verbose_name="Responsable de Obra")
@@ -41,7 +44,10 @@ class Contratista(models.Model):
     def verificar_morosidad(self):
         """Revisa si tiene préstamos activos vencidos y bloquea automáticamente."""
         hoy = timezone.now().date()
-        prestamos_vencidos = self.prestamos.filter(estado='ACTIVO', fecha_devolucion_esperada__lt=hoy).exists()
+        prestamos_vencidos = self.prestamos.filter(
+            estado__in=['ACTIVO', 'ATRASADO'],
+            fecha_devolucion_esperada__lt=hoy
+        ).exists()
         if prestamos_vencidos and not self.bloqueado_por_morosidad:
             self.bloqueado_por_morosidad = True
             self.save(update_fields=['bloqueado_por_morosidad'])
@@ -52,12 +58,17 @@ class Contratista(models.Model):
         return f"{self.nombre_empresa} ({self.responsable_obra}) - {estado}"
 
 
-# 3. MODELO DE PRÉSTAMOS (ENTREGA Y DEVOLUCIÓN CON FIRMA DIGITAL)
+# 3. MODELO DE PRÉSTAMOS / CONTRATOS DE ARRIENDO
 class Prestamo(models.Model):
     ESTADOS_PRESTAMO = (
+        ('PENDIENTE', 'Pendiente de Entrega / Firma'),
         ('ACTIVO', 'Activo (En Obra)'),
         ('DEVUELTO', 'Devuelto a Bodega'),
         ('ATRASADO', 'En Morosidad / Atrasado'),
+    )
+    ESTADOS_PAGO = (
+        ('PENDIENTE', 'Pendiente de Pago'),
+        ('PAGADO', 'Pagado'),
     )
 
     herramienta = models.ForeignKey(Herramienta, on_delete=models.CASCADE, related_name='prestamos')
@@ -66,20 +77,29 @@ class Prestamo(models.Model):
     fecha_entrega = models.DateField(default=timezone.now)
     fecha_devolucion_esperada = models.DateField(verbose_name="Fecha Límite Devolución")
     fecha_devolucion_real = models.DateField(null=True, blank=True, verbose_name="Fecha Devolución Real")
+    dias_arriendo = models.PositiveIntegerField(default=1, verbose_name="Días Contratados")
+    monto_total = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name="Monto Total Contrato")
+    estado_pago = models.CharField(max_length=20, choices=ESTADOS_PAGO, default='PENDIENTE')
     horas_usadas_en_prestamo = models.PositiveIntegerField(default=0, verbose_name="Horas de Uso en Obra")
     estado = models.CharField(max_length=20, choices=ESTADOS_PRESTAMO, default='ACTIVO')
-    firma_digital_entrega = models.TextField(verbose_name="Firma Digital Entrega (Base64)")
+    firma_digital_entrega = models.TextField(blank=True, default='', verbose_name="Firma Digital Entrega (Base64)")
     firma_digital_devolucion = models.TextField(null=True, blank=True, verbose_name="Firma Digital Devolución (Base64)")
     observaciones = models.TextField(blank=True, null=True)
 
     @property
     def esta_atrasado(self):
-        if self.estado == 'ACTIVO' and self.fecha_devolucion_esperada < timezone.now().date():
+        if self.estado in ['ACTIVO', 'PENDIENTE'] and self.fecha_devolucion_esperada < timezone.now().date():
             return True
         return self.estado == 'ATRASADO'
 
+    @property
+    def dias_atraso(self):
+        if self.estado != 'DEVUELTO' and self.fecha_devolucion_esperada < timezone.now().date():
+            return (timezone.now().date() - self.fecha_devolucion_esperada).days
+        return 0
+
     def __str__(self):
-        return f"Préstamo #{self.id} - {self.herramienta.nombre} a {self.contratista.nombre_empresa}"
+        return f"Contrato #{self.id} - {self.herramienta.nombre} a {self.contratista.nombre_empresa}"
 
 
 # 4. MODELO DE MANTENIMIENTOS PREVENTIVOS Y HOJA DE VIDA

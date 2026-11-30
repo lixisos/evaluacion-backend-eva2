@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión | BuildCorp</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23101e31'/%3E%3Cpath d='M8 25C8 17.5 13.5 12 20 12C26.5 12 32 17.5 32 25H8Z' fill='%23f5b800'/%3E%3Crect x='18' y='10' width='4' height='11' rx='2' fill='%23ffd447'/%3E%3Cpath d='M5 25H35C36.1 25 37 25.9 37 27C37 28.1 36.1 29 35 29H5C3.9 29 3 28.1 3 27C3 25.9 3.9 25 5 25Z' fill='%23f5b800'/%3E%3C/svg%3E">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bc-navy: #101e31;
+            --bc-gold: #f5b800;
+            --bc-gold-hover: #e0a800;
+            --bc-light-bg: #f1f4f8;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bc-light-bg);
+            overflow-x: hidden;
+        }
+        .split-layout {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            width: 100%;
+        }
+
+        /* PANEL IZQUIERDO */
+        .left-panel {
+            position: relative;
+            width: 52%;
+            background: url('https://images.unsplash.com/photo-1581094288338-2314dddb7ece?auto=format&fit=crop&w=1400&q=80') center center / cover no-repeat;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px 72px 44px 56px;
+            clip-path: polygon(0 0, 100% 0, 91% 100%, 0% 100%);
+            z-index: 2;
+        }
+        .left-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, rgba(11, 21, 36, 0.90) 0%, rgba(16, 30, 49, 0.80) 55%, rgba(16, 30, 49, 0.68) 100%);
+            z-index: -1;
+        }
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .brand-text-light {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+        .brand-text-light span { color: var(--bc-gold); }
+        .hero-copy {
+            max-width: 440px;
+            margin: auto 0;
+            padding: 32px 0;
+        }
+        .hero-copy h1 {
+            font-size: 2.85rem;
+            font-weight: 800;
+            line-height: 1.12;
+            margin-bottom: 18px;
+        }
+        .gold-divider {
+            width: 64px;
+            height: 4px;
+            background-color: var(--bc-gold);
+            border-radius: 2px;
+            margin-bottom: 20px;
+        }
+        .hero-copy p {
+            color: #e2e8f0;
+            font-size: 1.05rem;
+            line-height: 1.55;
+            margin: 0;
+        }
+        .left-features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 460px;
+            padding-top: 12px;
+        }
+        .feature-box {
+            text-align: center;
+            padding: 4px 10px;
+        }
+        .feature-box:not(:last-child) {
+            border-right: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .feature-box i {
+            display: block;
+            font-size: 1.45rem;
+            color: var(--bc-gold);
+            margin-bottom: 6px;
+        }
+        .feature-box span {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1.25;
+            color: #f8fafc;
+        }
+
+        /* PANEL DERECHO */
+        .right-panel {
+            position: relative;
+            width: 48%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 24px;
+            background-color: var(--bc-light-bg);
+            overflow: hidden;
+        }
+        .right-corner-accent {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 190px;
+            height: 220px;
+            background-color: var(--bc-gold);
+            clip-path: polygon(22% 0, 100% 0, 100% 100%);
+            z-index: 1;
+        }
+        .login-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 38px 36px 32px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+        .brand-text-dark {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--bc-navy);
+        }
+        .brand-text-dark span { color: var(--bc-gold); }
+        .login-heading {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 14px;
+            margin-bottom: 4px;
+        }
+        .login-subheading {
+            color: #64748b;
+            font-size: 0.92rem;
+            margin-bottom: 24px;
+        }
+        .field-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+        .field-label i { color: var(--bc-navy); }
+        .input-group-custom {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-group-custom:focus-within {
+            border-color: var(--bc-gold);
+            box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.20);
+        }
+        .input-group-custom .input-group-text {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            padding-left: 14px;
+        }
+        .input-group-custom .form-control {
+            border: none;
+            box-shadow: none;
+            padding: 11px 12px 11px 4px;
+            font-size: 0.95rem;
+        }
+        .btn-toggle-pass {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            padding: 0 14px;
+            cursor: pointer;
+        }
+        .btn-toggle-pass:hover { color: var(--bc-navy); }
+        .btn-submit-gold {
+            background-color: var(--bc-gold);
+            color: #101e31;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            width: 100%;
+            transition: all 0.2s;
+            box-shadow: 0 6px 16px rgba(245, 184, 0, 0.28);
+        }
+        .btn-submit-gold:hover {
+            background-color: var(--bc-gold-hover);
+            color: #101e31;
+            transform: translateY(-1px);
+        }
+        .divider-text {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.85rem;
+            margin: 20px 0 14px;
+        }
+        .divider-text::before,
+        .divider-text::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .divider-text:not(:empty)::before { margin-right: 12px; }
+        .divider-text:not(:empty)::after { margin-left: 12px; }
+        .btn-register-outline {
+            width: 100%;
+            background: #ffffff;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border: 1.5px solid #94a3b8;
+            border-radius: 10px;
+            padding: 10px;
+            transition: all 0.2s;
+        }
+        .btn-register-outline:hover {
+            background-color: #f8fafc;
+            border-color: var(--bc-navy);
+            color: var(--bc-navy);
+        }
+
+        @media (max-width: 991px) {
+            .split-layout { flex-direction: column; }
+            .left-panel { width: 100%; clip-path: none; padding: 32px 24px; }
+            .hero-copy h1 { font-size: 2.1rem; }
+            .right-panel { width: 100%; padding: 36px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="split-layout">
+    <!-- LADO IZQUIERDO -->
+    <div class="left-panel">
+        <div>
+            <a href="index.html" class="brand-logo">
+                <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+                    <path d="M8 24C8 16.5 13.5 11 20 11C26.5 11 32 16.5 32 24H8Z" fill="#f5b800"/>
+                    <rect x="18" y="9" width="4" height="11" rx="2" fill="#ffd447"/>
+                    <path d="M5 24H35C36.1 24 37 24.9 37 26C37 27.1 36.1 28 35 28H5C3.9 28 3 27.1 3 26C3 24.9 3.9 24 5 24Z" fill="#f5b800"/>
+                </svg>
+                <span class="brand-text-light">Build<span>Corp</span></span>
+            </a>
+        </div>
+
+        <div class="hero-copy">
+            <h1>Arriendo de Maquinarias y Herramientas</h1>
+            <div class="gold-divider"></div>
+            <p>Accede a tu cuenta y gestiona tus arriendos, cotizaciones y equipos favoritos.</p>
+        </div>
+
+        <div class="left-features">
+            <div class="feature-box">
+                <i class="bi bi-calendar-check"></i>
+                <span>Arriendos<br>Flexibles</span>
+            </div>
+            <div class="feature-box">
+                <i class="bi bi-shield-check"></i>
+                <span>Equipos<br>Certificados</span>
+            </div>
+            <div class="feature-box">
+                <i class="bi bi-headset"></i>
+                <span>Asesoría<br>Especializada</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- LADO DERECHO: FORMULARIO SEGURO SIN PISTAS DE CREDENCIALES -->
+    <div class="right-panel">
+        <div class="right-corner-accent"></div>
+
+        <div class="login-card">
+            <div class="text-center">
+                <div class="d-inline-flex align-items-center justify-content-center gap-2">
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                        <path d="M8 24C8 16.5 13.5 11 20 11C26.5 11 32 16.5 32 24H8Z" fill="#f5b800"/>
+                        <rect x="18" y="9" width="4" height="11" rx="2" fill="#ffd447"/>
+                        <path d="M5 24H35C36.1 24 37 24.9 37 26C37 27.1 36.1 28 35 28H5C3.9 28 3 27.1 3 26C3 24.9 3.9 24 5 24Z" fill="#f5b800"/>
+                    </svg>
+                    <span class="brand-text-dark">Build<span>Corp</span></span>
+                </div>
+                <h2 class="login-heading">Iniciar Sesión</h2>
+                <p class="login-subheading">Ingresa tus credenciales de acceso</p>
+            </div>
+
+            <div id="alertaError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+            <form id="formLoginJWT" onsubmit="iniciarSesionJWT(event)" autocomplete="off">
+                <div class="mb-3">
+                    <label for="username" class="field-label">
+                        <i class="bi bi-person-fill"></i> Usuario
+                    </label>
+                    <div class="input-group input-group-custom">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" id="username" class="form-control" autocomplete="username" autofocus required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="field-label">
+                        <i class="bi bi-lock-fill"></i> Contraseña
+                    </label>
+                    <div class="input-group input-group-custom">
+                        <span class="input-group-text"><i class="bi bi-key"></i></span>
+                        <input type="password" id="password" class="form-control" autocomplete="current-password" required>
+                        <button type="button" class="btn-toggle-pass" onclick="alternarPassword()" aria-label="Mostrar contraseña">
+                            <i class="bi bi-eye" id="iconoOjo"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end align-items-center mb-4">
+                    <a href="#" class="small text-decoration-none fw-semibold" style="color: #0284c7;" data-bs-toggle="modal" data-bs-target="#modalRecuperar">
+                        ¿Olvidaste tu contraseña?
+                    </a>
+                </div>
+
+                <button type="submit" id="btnLogin" class="btn btn-submit-gold">
+                    Iniciar Sesión <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </form>
+
+            <div class="divider-text">¿No tienes una cuenta?</div>
+
+            <button type="button" class="btn btn-register-outline" data-bs-toggle="modal" data-bs-target="#modalRegistro">
+                Registrarse en BuildCorp
+            </button>
+
+            <div class="text-center mt-3">
+                <a href="index.html" class="small text-muted text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i>Volver al portal público de clientes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL REGISTRO CLIENTE / SUBCONTRATISTA -->
+<div class="modal fade" id="modalRegistro" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white" style="background-color: var(--bc-navy);">
+                <h5 class="modal-title fw-bold text-warning">Crear Cuenta Cliente / Subcontratista</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="alertaReg" class="alert alert-danger py-2 small d-none"></div>
+                <form onsubmit="enviarRegistro(event)" autocomplete="off">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Usuario de acceso</label>
+                            <input type="text" id="reg_username" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Contraseña</label>
+                            <input type="password" id="reg_password" class="form-control" minlength="6" required>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">RUT Empresa</label>
+                            <input type="text" id="reg_rut" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Teléfono</label>
+                            <input type="text" id="reg_telefono" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Razón Social / Empresa</label>
+                        <input type="text" id="reg_empresa" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Nombre Responsable</label>
+                        <input type="text" id="reg_responsable" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Correo Corporativo</label>
+                        <input type="email" id="reg_email" class="form-control" required>
+                    </div>
+                    <button type="submit" id="btnReg" class="btn btn-submit-gold">Crear Cuenta y Activar Carrito</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL RECUPERAR CONTRASEÑA -->
+<div class="modal fade" id="modalRecuperar" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white" style="background-color: var(--bc-navy);">
+                <h5 class="modal-title fw-bold text-warning">Recuperación de Acceso</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="small text-muted">Ingresa el correo asociado a tu cuenta para solicitar el restablecimiento de clave.</p>
+                <form onsubmit="enviarRecuperacion(event)">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Correo electrónico</label>
+                        <input type="email" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-submit-gold">Enviar Solicitud</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="config.js"></script>
+<script>
+    let intentosFallidos = 0;
+    let bloqueoHasta = 0;
+
+    function alternarPassword() {
+        const input = document.getElementById('password');
+        const icono = document.getElementById('iconoOjo');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icono.classList.replace('bi-eye', 'bi-eye-slash');
+        } else {
+            input.type = 'password';
+            icono.classList.replace('bi-eye-slash', 'bi-eye');
+        }
+    }
+
+    async function iniciarSesionJWT(e) {
+        e.preventDefault();
+        const alerta = document.getElementById('alertaError');
+        const btn = document.getElementById('btnLogin');
+        alerta.classList.add('d-none');
+
+        const ahora = Date.now();
+        if (ahora < bloqueoHasta) {
+            const segs = Math.ceil((bloqueoHasta - ahora) / 1000);
+            alerta.textContent = `Demasiados intentos fallidos. Por seguridad, espera ${segs}s antes de volver a intentar.`;
+            alerta.classList.remove('d-none');
+            return;
+        }
+
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+
+        btn.disabled = true;
+        btn.innerHTML = 'Validando acceso...';
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/token/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await res.json();
+            if (res.ok && data.access) {
+                intentosFallidos = 0;
+                localStorage.setItem('buildcorp_access_token', data.access);
+                localStorage.setItem('buildcorp_refresh_token', data.refresh);
+
+                const perfilRes = await fetch(`${API_BASE_URL}/api/perfil/`, {
+                    headers: { 'Authorization': `Bearer ${data.access}` }
+                });
+                const perfil = await perfilRes.json();
+                window.location.href = perfil.is_staff ? 'panel.html' : 'cliente.html';
+            } else {
+                intentosFallidos++;
+                document.getElementById('password').value = '';
+                if (intentosFallidos >= 5) {
+                    bloqueoHasta = Date.now() + 30000;
+                    alerta.textContent = 'Bloqueo preventivo de 30 segundos por múltiples intentos fallidos.';
+                } else {
+                    alerta.textContent = 'Credenciales inválidas. Verifica tus datos e intenta nuevamente.';
+                }
+                alerta.classList.remove('d-none');
+            }
+        } catch (err) {
+            alerta.textContent = 'No se pudo conectar con el servidor de autenticación.';
+            alerta.classList.remove('d-none');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Iniciar Sesión <i class="bi bi-arrow-right ms-1"></i>';
+        }
+    }
+
+    async function enviarRegistro(e) {
+        e.preventDefault();
+        const alerta = document.getElementById('alertaReg');
+        const btn = document.getElementById('btnReg');
+        alerta.classList.add('d-none');
+        btn.disabled = true;
+
+        const payload = {
+            username: document.getElementById('reg_username').value.trim(),
+            password: document.getElementById('reg_password').value,
+            rut: document.getElementById('reg_rut').value.trim(),
+            telefono: document.getElementById('reg_telefono').value.trim(),
+            nombre_empresa: document.getElementById('reg_empresa').value.trim(),
+            responsable_obra: document.getElementById('reg_responsable').value.trim(),
+            email: document.getElementById('reg_email').value.trim(),
+        };
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/registro-cliente/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('modalRegistro')).hide();
+                e.target.reset();
+                alert('✅ ' + data.mensaje);
+            } else {
+                alerta.textContent = data.error || 'No se pudo completar el registro.';
+                alerta.classList.remove('d-none');
+            }
+        } catch (err) {
+            alerta.textContent = 'Error de conexión con la API.';
+            alerta.classList.remove('d-none');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function enviarRecuperacion(e) {
+        e.preventDefault();
+        bootstrap.Modal.getInstance(document.getElementById('modalRecuperar')).hide();
+        e.target.reset();
+        alert('✅ Si los datos coinciden con una cuenta activa, recibirás instrucciones en tu correo.');
+    }
+</script>
+</body>
+</html>

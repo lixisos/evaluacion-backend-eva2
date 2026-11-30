@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración | BuildCorp</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23101e31'/%3E%3Cpath d='M8 25C8 17.5 13.5 12 20 12C26.5 12 32 17.5 32 25H8Z' fill='%23f5b800'/%3E%3Crect x='18' y='10' width='4' height='11' rx='2' fill='%23ffd447'/%3E%3Cpath d='M5 25H35C36.1 25 37 25.9 37 27C37 28.1 36.1 29 35 29H5C3.9 29 3 28.1 3 27C3 25.9 3.9 25 5 25Z' fill='%23f5b800'/%3E%3C/svg%3E">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bc-sidebar: #101e31;
+            --bc-gold: #f5b800;
+            --bc-gold-hover: #e0a800;
+            --bc-bg: #f4f6f9;
+        }
+        body { background-color: var(--bc-bg); font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; }
+        .admin-wrapper { display: flex; min-height: 100vh; }
+
+        /* SIDEBAR OSCURO IZQUIERDO */
+        .sidebar {
+            width: 255px;
+            background-color: var(--bc-sidebar);
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            padding: 22px 16px;
+            flex-shrink: 0;
+        }
+        .sidebar-brand {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 8px 24px;
+        }
+        .sidebar-brand span { color: var(--bc-gold); }
+        .nav-side-btn {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.94rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+            transition: all 0.18s;
+        }
+        .nav-side-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .nav-side-btn.active { background-color: var(--bc-gold); color: #101e31; font-weight: 700; }
+
+        /* CONTENIDO PRINCIPAL */
+        .main-area { flex-grow: 1; padding: 24px 30px; overflow-x: hidden; }
+        .card-admin { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 4px 12px rgba(15,23,42,0.03); }
+        .kpi-icon-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            margin-bottom: 10px;
+        }
+        .btn-bc-gold { background-color: var(--bc-gold); color: #101e31; font-weight: 700; border: none; border-radius: 8px; }
+        .btn-bc-gold:hover { background-color: var(--bc-gold-hover); color: #101e31; }
+        .signature-pad { border: 2px dashed #64748b; background: #fff; border-radius: 8px; cursor: crosshair; }
+
+        @media (max-width: 991px) {
+            .admin-wrapper { flex-direction: column; }
+            .sidebar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-wrapper">
+    <!-- SIDEBAR LIMPIO -->
+    <aside class="sidebar">
+        <a href="panel.html" class="sidebar-brand">
+            <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+                <path d="M8 24C8 16.5 13.5 11 20 11C26.5 11 32 16.5 32 24H8Z" fill="#f5b800"/>
+                <rect x="18" y="9" width="4" height="11" rx="2" fill="#ffd447"/>
+                <path d="M5 24H35C36.1 24 37 24.9 37 26C37 27.1 36.1 28 35 28H5C3.9 28 3 27.1 3 26C3 24.9 3.9 24 5 24Z" fill="#f5b800"/>
+            </svg>
+            Build<span>Corp</span>
+        </a>
+
+        <button class="nav-side-btn active" id="nav-inicio" onclick="cambiarVista('inicio', this)">
+            <i class="bi bi-house-door"></i> Inicio
+        </button>
+        <button class="nav-side-btn" id="nav-arriendos" onclick="cambiarVista('arriendos', this)">
+            <i class="bi bi-cart3"></i> Arriendos y Contratos
+        </button>
+        <button class="nav-side-btn" id="nav-inventario" onclick="cambiarVista('inventario', this)">
+            <i class="bi bi-box-seam"></i> Inventario
+        </button>
+        <button class="nav-side-btn" id="nav-clientes" onclick="cambiarVista('clientes', this)">
+            <i class="bi bi-people"></i> Clientes y Morosidad
+        </button>
+        <button class="nav-side-btn" id="nav-finanzas" onclick="cambiarVista('finanzas', this)">
+            <i class="bi bi-currency-dollar"></i> Finanzas y Pagos
+        </button>
+        <button class="nav-side-btn" id="nav-mantenimientos" onclick="cambiarVista('mantenimientos', this)">
+            <i class="bi bi-wrench-adjustable"></i> Mantenimiento
+        </button>
+
+        <div class="mt-auto pt-4 border-top border-secondary">
+            <a href="index.html" class="nav-side-btn text-warning text-decoration-none">
+                <i class="bi bi-globe"></i> Ver Portal Público
+            </a>
+            <button class="nav-side-btn text-danger" onclick="cerrarSesionJWT()">
+                <i class="bi bi-box-arrow-left"></i> Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-area">
+        <!-- HEADER SUPERIOR -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <h2 class="fw-bold mb-0" style="color: var(--bc-sidebar);">Panel de Administración</h2>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="input-group" style="width: 260px;">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="busquedaGlobalAdmin" class="form-control border-start-0" placeholder="Buscar cliente, equipo..." oninput="aplicarFiltrosGlobales()">
+                </div>
+
+                <button class="btn btn-outline-success btn-sm" onclick="generarRespaldoS3()" title="Exportar inventario cifrado SSE-S3">
+                    <i class="bi bi-cloud-arrow-up"></i> S3
+                </button>
+                <a id="linkSwagger" href="#" target="_blank" class="btn btn-outline-dark btn-sm">Swagger</a>
+
+                <div class="position-relative mx-2" style="cursor:pointer;" onclick="cambiarVista('finanzas')" title="Contratos impagos o atrasados">
+                    <i class="bi bi-bell fs-5"></i>
+                    <span id="badgeNotificaciones" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 border-start ps-3">
+                    <div class="bg-dark text-warning rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:36px;height:36px;">A</div>
+                    <div class="lh-1">
+                        <strong class="small d-block" id="nombreOperador">Admin</strong>
+                        <small class="text-muted">BuildCorp</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESUMEN DE MÉTRICAS -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Resumen de Métricas</h5>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-danger btn-sm fw-bold" onclick="ejecutarBarridoMorosidad()">
+                    🚨 Bloquear Morosos
+                </button>
+                <button class="btn btn-bc-gold btn-sm px-3" onclick="cambiarVista('arriendos')">
+                    + Nuevo Arriendo
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-admin p-3">
+                    <div class="kpi-icon-box" style="background:#fef3c7;color:#d97706;"><i class="bi bi-calendar-check-fill"></i></div>
+                    <small class="text-muted fw-semibold">Arriendos Activos</small>
+                    <h2 class="fw-bold mb-0 mt-1" id="kpiActivos">0</h2>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-admin p-3">
+                    <div class="kpi-icon-box" style="background:#e0f2fe;color:#0284c7;"><i class="bi bi-truck-front-fill"></i></div>
+                    <small class="text-muted fw-semibold">Maquinaria en Uso</small>
+                    <h2 class="fw-bold mb-0 mt-1" id="kpiPorcentajeUso">0%</h2>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-admin p-3">
+                    <div class="kpi-icon-box" style="background:#fee2e2;color:#dc2626;"><i class="bi bi-file-earmark-excel-fill"></i></div>
+                    <small class="text-muted fw-semibold">Contratos Impagos / Pend.</small>
+                    <h2 class="fw-bold text-danger mb-0 mt-1" id="kpiImpagos">0</h2>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-admin p-3">
+                    <div class="kpi-icon-box" style="background:#dcfce7;color:#16a34a;"><i class="bi bi-cash-stack"></i></div>
+                    <small class="text-muted fw-semibold">Ingresos Cobrados</small>
+                    <h2 class="fw-bold mb-0 mt-1" id="kpiIngresos">$0</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 1: INICIO -->
+        <div id="vista-inicio" class="vista-seccion">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card-admin p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0">Últimos Arriendos y Contratos</h5>
+                            <button class="btn btn-bc-gold btn-sm px-3" onclick="cambiarVista('arriendos')">+ Nuevo Arriendo</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table align-middle small">
+                                <thead class="text-muted">
+                                    <tr>
+                                        <th>Cliente</th>
+                                        <th>Equipo</th>
+                                        <th>Fecha Entrega</th>
+                                        <th>Pago</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaUltimosArriendos"></tbody>
+                            </table>
+                        </div>
+                        <div class="text-end mt-2">
+                            <button class="btn btn-bc-gold btn-sm px-4" onclick="cambiarVista('arriendos')">Ver Todo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card-admin p-4 h-100 d-flex flex-column justify-content-between">
+                        <h5 class="fw-bold mb-3">Estado del Inventario</h5>
+                        <div class="text-center my-2">
+                            <canvas id="graficoInventario" width="210" height="210"></canvas>
+                        </div>
+                        <div class="mt-3 small">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span><i class="bi bi-circle-fill me-2" style="color:#101e31;"></i>Disponible</span>
+                                <strong id="leyendaDisp">0</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span><i class="bi bi-circle-fill me-2" style="color:#f5b800;"></i>En Arriendo</span>
+                                <strong id="leyendaUso">0</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span><i class="bi bi-circle-fill me-2" style="color:#94a3b8;"></i>En Mantenimiento</span>
+                                <strong id="leyendaMant">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 2: ARRIENDOS Y FIRMA DIGITAL -->
+        <div id="vista-arriendos" class="vista-seccion d-none">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card-admin p-4">
+                        <h5 class="fw-bold mb-3">✍️ Entrega Directa en Bodega</h5>
+                        <form id="formPrestamo" onsubmit="crearPrestamo(event)">
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Herramienta Disponible</label>
+                                <select id="p_herramienta" class="form-select form-select-sm" required></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Cliente / Subcontratista</label>
+                                <select id="p_contratista" class="form-select form-select-sm" required></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Obra de Destino</label>
+                                <input type="text" id="p_obra" class="form-control form-control-sm" placeholder="Ej: Obra Costanera" required>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold">Días Arriendo</label>
+                                    <input type="number" id="p_dias" class="form-control form-control-sm" value="5" min="1" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold">Fecha Devolución</label>
+                                    <input type="date" id="p_fecha_limite" class="form-control form-control-sm" required>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Estado de Pago Inicial</label>
+                                <select id="p_estado_pago" class="form-select form-select-sm">
+                                    <option value="PAGADO">Pagado en Caja</option>
+                                    <option value="PENDIENTE">Pendiente de Pago (Crédito Obra)</option>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold d-block">Firma Digital Entrega:</label>
+                                <canvas id="canvasEntrega" width="320" height="110" class="signature-pad w-100"></canvas>
+                                <button type="button" class="btn btn-outline-secondary btn-sm mt-1" onclick="limpiarCanvas('canvasEntrega')">Limpiar</button>
+                            </div>
+                            <button type="submit" class="btn btn-bc-gold w-100 mt-2">Registrar Contrato</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card-admin p-4">
+                        <h5 class="fw-bold mb-3">Control Total de Contratos y Arriendos</h5>
+                        <div class="row g-2 mb-3 bg-light p-2 rounded">
+                            <div class="col-md-3">
+                                <label class="small fw-bold">Desde fecha</label>
+                                <input type="date" id="filtroFechaDesde" class="form-control form-control-sm" onchange="renderizarTablaPrestamos()">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="small fw-bold">Hasta fecha</label>
+                                <input type="date" id="filtroFechaHasta" class="form-control form-control-sm" onchange="renderizarTablaPrestamos()">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="small fw-bold">Estado de Pago</label>
+                                <select id="filtroPagoAdmin" class="form-select form-select-sm" onchange="renderizarTablaPrestamos()">
+                                    <option value="">Todos</option>
+                                    <option value="PENDIENTE">Impagos (Pendientes)</option>
+                                    <option value="PAGADO">Pagados</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="small fw-bold">Estado Equipo</label>
+                                <select id="filtroEstadoPrestamo" class="form-select form-select-sm" onchange="renderizarTablaPrestamos()">
+                                    <option value="">Todos</option>
+                                    <option value="PENDIENTE">Por Firmar</option>
+                                    <option value="ACTIVO">En Obra</option>
+                                    <option value="ATRASADO">Atrasados</option>
+                                    <option value="DEVUELTO">Devueltos</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Cliente / Obra</th>
+                                        <th>Equipo</th>
+                                        <th>Fechas</th>
+                                        <th>Total / Pago</th>
+                                        <th>Firmas</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaPrestamos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 3: INVENTARIO (CON FILTROS DE CATEGORÍA Y ESTADO DENTRO DE LA TABLA) -->
+        <div id="vista-inventario" class="vista-seccion d-none">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card-admin p-4">
+                        <h5 class="fw-bold mb-3">+ Registrar Nuevo Equipo</h5>
+                        <form id="formHerramienta" onsubmit="crearHerramienta(event)">
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Código Interno</label>
+                                <input type="text" id="h_codigo" class="form-control form-control-sm" placeholder="Ej: EXC-001" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Nombre Equipo</label>
+                                <input type="text" id="h_nombre" class="form-control form-control-sm" placeholder="Ej: Excavadora CAT 320" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Categoría</label>
+                                <select id="h_categoria" class="form-select form-select-sm">
+                                    <option value="Maquinaria Pesada">Maquinaria Pesada</option>
+                                    <option value="Construcción">Construcción</option>
+                                    <option value="Herramientas Eléctricas">Herramientas Eléctricas</option>
+                                    <option value="Equipos de Apoyo">Equipos de Apoyo</option>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Bodega Inicial</label>
+                                <input type="text" id="h_bodega" class="form-control form-control-sm" value="Bodega Central" required>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold">Tarifa Diaria ($)</label>
+                                    <input type="number" id="h_tarifa" class="form-control form-control-sm" value="45000" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold">Límite Hrs Mant.</label>
+                                    <input type="number" id="h_limite_hrs" class="form-control form-control-sm" value="100" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-bc-gold w-100">Guardar en Inventario</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card-admin p-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <h5 class="fw-bold mb-0">Inventario Completo</h5>
+                            <div class="d-flex gap-2">
+                                <select id="filtroCategoriaActivo" class="form-select form-select-sm w-auto" onchange="renderizarTablaHerramientas()">
+                                    <option value="">Todas las Categorías</option>
+                                    <option value="Maquinaria Pesada">Maquinaria Pesada</option>
+                                    <option value="Construcción">Construcción</option>
+                                    <option value="Herramientas Eléctricas">Herramientas Eléctricas</option>
+                                    <option value="Equipos de Apoyo">Equipos de Apoyo</option>
+                                </select>
+                                <select id="filtroEstadoActivo" class="form-select form-select-sm w-auto" onchange="renderizarTablaHerramientas()">
+                                    <option value="">Todos los Estados</option>
+                                    <option value="DISPONIBLE">Disponible</option>
+                                    <option value="EN_USO">En Uso</option>
+                                    <option value="MANTENIMIENTO">Mantenimiento</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Equipo / Categoría</th>
+                                        <th>Ubicación</th>
+                                        <th>Tarifa/Día</th>
+                                        <th>Estado</th>
+                                        <th>Uso</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaHerramientas"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 4: CLIENTES Y MOROSIDAD -->
+        <div id="vista-clientes" class="vista-seccion d-none">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card-admin p-4">
+                        <h5 class="fw-bold mb-3">👷 Registrar Cliente / Subcontratista</h5>
+                        <form id="formContratista" onsubmit="crearContratista(event)">
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">RUT Empresa</label>
+                                <input type="text" id="c_rut" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Empresa</label>
+                                <input type="text" id="c_empresa" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Responsable de Obra</label>
+                                <input type="text" id="c_responsable" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Teléfono</label>
+                                <input type="text" id="c_telefono" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Correo</label>
+                                <input type="email" id="c_email" class="form-control form-control-sm" required>
+                            </div>
+                            <button type="submit" class="btn btn-bc-gold w-100">Registrar Cliente</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card-admin p-4">
+                        <h5 class="fw-bold mb-3">Cartera de Clientes, Deuda Pendiente y Bloqueos</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>RUT</th>
+                                        <th>Empresa / Responsable</th>
+                                        <th>Deuda Impaga</th>
+                                        <th>Estado</th>
+                                        <th>Bloqueo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaContratistas"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 5: FINANZAS Y CONTRATOS IMPAGOS -->
+        <div id="vista-finanzas" class="vista-seccion d-none">
+            <div class="card-admin p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0">💰 Control Financiero y Cobranza de Contratos Impagos</h5>
+                        <small class="text-muted">Visualiza qué clientes aún no han pagado sus contratos o mantienen arriendos vencidos.</small>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Contrato</th>
+                                <th>Cliente (RUT)</th>
+                                <th>Equipo</th>
+                                <th>Monto Total</th>
+                                <th>Estado Pago</th>
+                                <th>Mora / Atraso</th>
+                                <th>Conciliación</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaFinanzas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 6: MANTENIMIENTOS -->
+        <div id="vista-mantenimientos" class="vista-seccion d-none">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card-admin p-4">
+                        <h5 class="fw-bold mb-3">🔧 Programar Mantenimiento</h5>
+                        <form id="formMantenimiento" onsubmit="crearMantenimiento(event)">
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Equipo</label>
+                                <select id="m_herramienta" class="form-select form-select-sm" required></select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Tipo</label>
+                                <select id="m_tipo" class="form-select form-select-sm">
+                                    <option value="PREVENTIVO">Preventivo</option>
+                                    <option value="CORRECTIVO">Correctivo</option>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Técnico Responsable</label>
+                                <input type="text" id="m_tecnico" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold">Costo ($)</label>
+                                <input type="number" id="m_costo" class="form-control form-control-sm" value="30000" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Detalle Técnico</label>
+                                <textarea id="m_desc" class="form-control form-control-sm" rows="2" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-bc-gold w-100">Enviar a Taller</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card-admin p-4">
+                        <h5 class="fw-bold mb-3">Historial y Taller Preventivo</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Equipo</th>
+                                        <th>Tipo</th>
+                                        <th>Técnico</th>
+                                        <th>Trabajo</th>
+                                        <th>Estado</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaMantenimientos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- MODAL DEVOLUCIÓN CON FIRMA DIGITAL -->
+<div class="modal fade" id="modalDevolucion" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-warning">
+                <h5 class="modal-title fw-bold">Recepción y Devolución de Equipo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="dev_prestamo_id">
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Horas de Uso Registradas en Obra</label>
+                    <input type="number" id="dev_horas" class="form-control" value="25" min="1" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Bodega de Retorno</label>
+                    <input type="text" id="dev_bodega" class="form-control" value="Bodega Central" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-bold d-block">Firma Digital de Devolución:</label>
+                    <canvas id="canvasDevolucion" width="420" height="130" class="signature-pad w-100"></canvas>
+                    <button type="button" class="btn btn-outline-secondary btn-sm mt-1" onclick="limpiarCanvas('canvasDevolucion')">Limpiar</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-bc-gold w-100" onclick="confirmarDevolucion()">Confirmar Devolución</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="config.js"></script>
+<script>
+    let dataHerramientas = [];
+    let dataContratistas = [];
+    let dataPrestamos = [];
+    let dataMantenimientos = [];
+    const estadoCanvas = {};
+
+    function obtenerToken() { return localStorage.getItem('buildcorp_access_token'); }
+    function cerrarSesionJWT() {
+        localStorage.removeItem('buildcorp_access_token');
+        localStorage.removeItem('buildcorp_refresh_token');
+        window.location.href = 'login.html';
+    }
+
+    async function apiFetch(endpoint, options = {}) {
+        const token = obtenerToken();
+        if (!token) { window.location.href = 'login.html'; return; }
+        const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+            ...options,
+            headers: { 'Authorization': `Bearer ${token}`, ...(options.headers || {}) }
+        });
+        if (res.status === 401) { cerrarSesionJWT(); throw new Error('Sesión expirada'); }
+        return res;
+    }
+
+    function cambiarVista(nombre, btn = null) {
+        document.querySelectorAll('.vista-seccion').forEach(v => v.classList.add('d-none'));
+        document.getElementById(`vista-${nombre}`).classList.remove('d-none');
+        document.querySelectorAll('.nav-side-btn').forEach(b => b.classList.remove('active'));
+        const botonActivo = btn || document.getElementById(`nav-${nombre}`);
+        if (botonActivo) botonActivo.classList.add('active');
+    }
+
+    function inicializarCanvas(id) {
+        const c = document.getElementById(id);
+        const ctx = c.getContext('2d');
+        ctx.strokeStyle = '#101e31';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        estadoCanvas[id] = { dibujando: false, firmado: false };
+        const pos = (e) => {
+            const r = c.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: (cx - r.left) * (c.width / r.width), y: (cy - r.top) * (c.height / r.height) };
+        };
+        c.addEventListener('mousedown', (e) => { e.preventDefault(); estadoCanvas[id].dibujando = true; estadoCanvas[id].firmado = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+        c.addEventListener('mousemove', (e) => { if (!estadoCanvas[id].dibujando) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+        window.addEventListener('mouseup', () => { estadoCanvas[id].dibujando = false; });
+    }
+
+    function limpiarCanvas(id) {
+        const c = document.getElementById(id);
+        c.getContext('2d').clearRect(0, 0, c.width, c.height);
+        if (estadoCanvas[id]) estadoCanvas[id].firmado = false;
+    }
+
+    async function cargarTodo() {
+        document.getElementById('linkSwagger').href = `${API_BASE_URL}/api/docs/`;
+        const perfil = await (await apiFetch('/api/perfil/')).json();
+        document.getElementById('nombreOperador').textContent = perfil.username;
+
+        dataHerramientas = await (await apiFetch('/api/herramientas/')).json();
+        dataContratistas = await (await apiFetch('/api/contratistas/')).json();
+        dataPrestamos = await (await apiFetch('/api/prestamos/')).json();
+        dataMantenimientos = await (await apiFetch('/api/mantenimientos/')).json();
+
+        actualizarKPIsYGrafico();
+        aplicarFiltrosGlobales();
+    }
+
+    function actualizarKPIsYGrafico() {
+        const total = dataHerramientas.length;
+        const disp = dataHerramientas.filter(h => h.estado === 'DISPONIBLE').length;
+        const uso = dataHerramientas.filter(h => h.estado === 'EN_USO').length;
+        const mant = dataHerramientas.filter(h => h.estado === 'MANTENIMIENTO').length;
+
+        const activos = dataPrestamos.filter(p => p.estado !== 'DEVUELTO').length;
+        const impagos = dataPrestamos.filter(p => p.estado_pago === 'PENDIENTE').length;
+        const ingresos = dataPrestamos
+            .filter(p => p.estado_pago === 'PAGADO')
+            .reduce((acc, p) => acc + (parseFloat(p.monto_total) || 0), 0);
+
+        document.getElementById('kpiActivos').textContent = activos;
+        document.getElementById('kpiPorcentajeUso').textContent = total ? Math.round((uso / total) * 100) + '%' : '0%';
+        document.getElementById('kpiImpagos').textContent = impagos;
+        document.getElementById('kpiIngresos').textContent = '$' + ingresos.toLocaleString('es-CL');
+        document.getElementById('badgeNotificaciones').textContent = impagos;
+
+        document.getElementById('leyendaDisp').textContent = disp;
+        document.getElementById('leyendaUso').textContent = uso;
+        document.getElementById('leyendaMant').textContent = mant;
+
+        dibujarDonutInventario(disp, uso, mant);
+    }
+
+    function dibujarDonutInventario(disp, uso, mant) {
+        const canvas = document.getElementById('graficoInventario');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const total = disp + uso + mant || 1;
+        const segmentos = [
+            { val: disp, color: '#101e31' },
+            { val: uso, color: '#f5b800' },
+            { val: mant, color: '#94a3b8' }
+        ];
+        let inicio = -Math.PI / 2;
+        segmentos.forEach(s => {
+            const ang = (s.val / total) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(105, 105, 80, inicio, inicio + ang);
+            ctx.lineWidth = 24;
+            ctx.strokeStyle = s.color;
+            ctx.stroke();
+            inicio += ang;
+        });
+    }
+
+    function aplicarFiltrosGlobales() {
+        renderizarUltimosArriendos();
+        renderizarTablaPrestamos();
+        renderizarTablaHerramientas();
+        renderizarTablaContratistas();
+        renderizarTablaFinanzas();
+        renderizarTablaMantenimientos();
+    }
+
+    function renderizarUltimosArriendos() {
+        const q = document.getElementById('busquedaGlobalAdmin').value.toLowerCase();
+        const lista = dataPrestamos.filter(p =>
+            p.contratista_nombre.toLowerCase().includes(q) || p.herramienta_nombre.toLowerCase().includes(q)
+        ).slice(0, 6);
+
+        document.getElementById('tablaUltimosArriendos').innerHTML = lista.map(p => `
+            <tr>
+                <td class="fw-semibold">${p.contratista_nombre}</td>
+                <td>${p.herramienta_nombre}</td>
+                <td>${p.fecha_entrega}</td>
+                <td><span class="badge ${p.estado_pago === 'PAGADO' ? 'bg-success' : 'bg-danger'}">${p.estado_pago_display}</span></td>
+                <td><span class="badge ${p.estado === 'DEVUELTO' ? 'bg-secondary' : (p.esta_atrasado ? 'bg-danger' : 'bg-warning text-dark')}">${p.estado_display}</span></td>
+            </tr>
+        `).join('') || '<tr><td colspan="5" class="text-center text-muted">Sin movimientos registrados.</td></tr>';
+    }
+
+    function renderizarTablaPrestamos() {
+        const q = document.getElementById('busquedaGlobalAdmin').value.toLowerCase();
+        const desde = document.getElementById('filtroFechaDesde').value;
+        const hasta = document.getElementById('filtroFechaHasta').value;
+        const pago = document.getElementById('filtroPagoAdmin').value;
+        const estado = document.getElementById('filtroEstadoPrestamo').value;
+
+        const filtrados = dataPrestamos.filter(p => {
+            const matchQ = p.contratista_nombre.toLowerCase().includes(q) || p.herramienta_nombre.toLowerCase().includes(q) || p.obra_destino.toLowerCase().includes(q);
+            const matchDesde = !desde || p.fecha_entrega >= desde;
+            const matchHasta = !hasta || p.fecha_entrega <= hasta;
+            const matchPago = !pago || p.estado_pago === pago;
+            const matchEst = !estado || p.estado === estado;
+            return matchQ && matchDesde && matchHasta && matchPago && matchEst;
+        });
+
+        document.getElementById('tablaPrestamos').innerHTML = filtrados.map(p => {
+            const imgEnt = p.firma_digital_entrega ? `<img src="${p.firma_digital_entrega}" style="height:26px;border:1px solid #cbd5e1;">` : '<span class="badge bg-light text-danger border">Sin firma</span>';
+            const imgDev = p.firma_digital_devolucion ? `<img src="${p.firma_digital_devolucion}" style="height:26px;border:1px solid #cbd5e1;">` : '';
+            return `
+                <tr>
+                    <td>#${p.id}</td>
+                    <td><strong>${p.contratista_nombre}</strong><br><small class="text-muted">📍 ${p.obra_destino}</small></td>
+                    <td><strong>${p.herramienta_codigo}</strong><br>${p.herramienta_nombre}</td>
+                    <td>Ent: ${p.fecha_entrega}<br>Lím: ${p.fecha_devolucion_esperada}</td>
+                    <td>
+                        <strong>$${parseFloat(p.monto_total).toLocaleString('es-CL')}</strong><br>
+                        <span class="badge ${p.estado_pago === 'PAGADO' ? 'bg-success' : 'bg-danger'}">${p.estado_pago_display}</span>
+                    </td>
+                    <td>${imgEnt} ${imgDev}</td>
+                    <td>
+                        ${p.estado_pago === 'PENDIENTE' ? `<button class="btn btn-outline-success btn-sm mb-1" onclick="confirmarPagoAdmin(${p.id})">Marcar Pagado</button><br>` : ''}
+                        ${p.estado !== 'DEVUELTO' ? `<button class="btn btn-bc-gold btn-sm" onclick="abrirModalDevolucion(${p.id})">Devolver</button>` : '<span class="text-muted small">Devuelto</span>'}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderizarTablaHerramientas() {
+        const q = document.getElementById('busquedaGlobalAdmin').value.toLowerCase();
+        const cat = document.getElementById('filtroCategoriaActivo').value;
+        const est = document.getElementById('filtroEstadoActivo').value;
+        const selP = document.getElementById('p_herramienta');
+        const selM = document.getElementById('m_herramienta');
+        selP.innerHTML = '<option value="">-- Seleccione disponible --</option>';
+        selM.innerHTML = '<option value="">-- Seleccione equipo --</option>';
+
+        dataHerramientas.forEach(h => {
+            if (h.estado === 'DISPONIBLE') selP.innerHTML += `<option value="${h.id}">[${h.codigo_interno}] ${h.nombre}</option>`;
+            selM.innerHTML += `<option value="${h.id}">[${h.codigo_interno}] ${h.nombre}</option>`;
+        });
+
+        const filtrados = dataHerramientas.filter(h => {
+            const matchQ = h.nombre.toLowerCase().includes(q) || h.codigo_interno.toLowerCase().includes(q) || h.categoria.toLowerCase().includes(q);
+            const matchCat = !cat || h.categoria === cat;
+            const matchE = !est || h.estado === est;
+            return matchQ && matchCat && matchE;
+        });
+
+        document.getElementById('tablaHerramientas').innerHTML = filtrados.map(h => `
+            <tr>
+                <td class="fw-bold">${h.codigo_interno}</td>
+                <td>${h.nombre}<br><small class="text-muted">${h.categoria}</small></td>
+                <td>${h.bodega_obra}</td>
+                <td>$${parseFloat(h.tarifa_diaria).toLocaleString('es-CL')}</td>
+                <td><span class="badge ${h.estado === 'DISPONIBLE' ? 'bg-success' : (h.estado === 'EN_USO' ? 'bg-primary' : 'bg-warning text-dark')}">${h.estado_display}</span></td>
+                <td>${h.horas_uso_acumuladas}/${h.limite_horas_mantenimiento}h</td>
+                <td><button class="btn btn-outline-danger btn-sm" onclick="eliminarHerramienta(${h.id})"><i class="bi bi-trash"></i></button></td>
+            </tr>
+        `).join('') || '<tr><td colspan="7" class="text-center text-muted py-3">No hay equipos registrados con ese filtro.</td></tr>';
+    }
+
+    function renderizarTablaContratistas() {
+        const q = document.getElementById('busquedaGlobalAdmin').value.toLowerCase();
+        const selC = document.getElementById('p_contratista');
+        selC.innerHTML = '<option value="">-- Seleccione cliente --</option>';
+        dataContratistas.forEach(c => {
+            selC.innerHTML += `<option value="${c.id}">${c.nombre_empresa} (${c.responsable_obra})</option>`;
+        });
+
+        const filtrados = dataContratistas.filter(c =>
+            c.nombre_empresa.toLowerCase().includes(q) || c.rut.toLowerCase().includes(q) || c.responsable_obra.toLowerCase().includes(q)
+        );
+
+        document.getElementById('tablaContratistas').innerHTML = filtrados.map(c => `
+            <tr>
+                <td class="fw-bold">${c.rut}</td>
+                <td>${c.nombre_empresa}<br><small class="text-muted">${c.responsable_obra} • ${c.email}</small></td>
+                <td class="fw-bold ${c.deuda_pendiente > 0 ? 'text-danger' : 'text-success'}">$${(c.deuda_pendiente || 0).toLocaleString('es-CL')}</td>
+                <td><span class="badge ${c.bloqueado_por_morosidad ? 'bg-danger' : 'bg-success'}">${c.bloqueado_por_morosidad ? 'BLOQUEADO' : 'HABILITADO'}</span></td>
+                <td><button class="btn btn-sm ${c.bloqueado_por_morosidad ? 'btn-success' : 'btn-outline-danger'}" onclick="alternarBloqueoContratista(${c.id})">${c.bloqueado_por_morosidad ? 'Desbloquear' : 'Bloquear'}</button></td>
+            </tr>
+        `).join('');
+    }
+
+    function renderizarTablaFinanzas() {
+        document.getElementById('tablaFinanzas').innerHTML = dataPrestamos.map(p => `
+            <tr class="${p.estado_pago === 'PENDIENTE' ? 'table-warning' : ''}">
+                <td>#${p.id}</td>
+                <td><strong>${p.contratista_nombre}</strong> (${p.contratista_rut})</td>
+                <td>${p.herramienta_nombre} (${p.dias_arriendo} días)</td>
+                <td class="fw-bold">$${parseFloat(p.monto_total).toLocaleString('es-CL')}</td>
+                <td><span class="badge ${p.estado_pago === 'PAGADO' ? 'bg-success' : 'bg-danger'}">${p.estado_pago_display}</span></td>
+                <td>${p.dias_atraso > 0 ? `<span class="text-danger fw-bold">${p.dias_atraso} días de atraso</span>` : 'Al día'}</td>
+                <td>${p.estado_pago === 'PENDIENTE' ? `<button class="btn btn-success btn-sm" onclick="confirmarPagoAdmin(${p.id})">Confirmar Pago</button>` : '✓ Conciliado'}</td>
+            </tr>
+        `).join('');
+    }
+
+    function renderizarTablaMantenimientos() {
+        document.getElementById('tablaMantenimientos').innerHTML = dataMantenimientos.map(m => `
+            <tr>
+                <td><strong>${m.herramienta_codigo}</strong> ${m.herramienta_nombre}</td>
+                <td>${m.tipo_display}</td>
+                <td>${m.tecnico_responsable}</td>
+                <td>${m.descripcion_trabajo}</td>
+                <td><span class="badge ${m.estado === 'COMPLETADO' ? 'bg-success' : 'bg-warning text-dark'}">${m.estado_display}</span></td>
+                <td>${m.estado !== 'COMPLETADO' ? `<button class="btn btn-success btn-sm" onclick="completarMantenimiento(${m.id})">Liberar</button>` : 'Listo'}</td>
+            </tr>
+        `).join('');
+    }
+
+    // === ACCIONES CRUD ===
+    async function crearHerramienta(e) {
+        e.preventDefault();
+        const res = await apiFetch('/api/herramientas/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                codigo_interno: document.getElementById('h_codigo').value,
+                nombre: document.getElementById('h_nombre').value,
+                categoria: document.getElementById('h_categoria').value,
+                bodega_obra: document.getElementById('h_bodega').value,
+                tarifa_diaria: document.getElementById('h_tarifa').value,
+                limite_horas_mantenimiento: document.getElementById('h_limite_hrs').value
+            })
+        });
+        if (res.ok) { e.target.reset(); cargarTodo(); }
+        else alert('Error: ' + JSON.stringify(await res.json()));
+    }
+
+    async function eliminarHerramienta(id) {
+        if (!confirm('¿Eliminar equipo del inventario?')) return;
+        await apiFetch(`/api/herramientas/${id}/`, { method: 'DELETE' });
+        cargarTodo();
+    }
+
+    async function crearContratista(e) {
+        e.preventDefault();
+        const res = await apiFetch('/api/contratistas/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                rut: document.getElementById('c_rut').value,
+                nombre_empresa: document.getElementById('c_empresa').value,
+                responsable_obra: document.getElementById('c_responsable').value,
+                telefono: document.getElementById('c_telefono').value,
+                email: document.getElementById('c_email').value
+            })
+        });
+        if (res.ok) { e.target.reset(); cargarTodo(); }
+        else alert('Error: ' + JSON.stringify(await res.json()));
+    }
+
+    async function alternarBloqueoContratista(id) {
+        await apiFetch(`/api/contratistas/${id}/alternar_bloqueo/`, { method: 'POST' });
+        cargarTodo();
+    }
+
+    async function crearPrestamo(e) {
+        e.preventDefault();
+        if (!estadoCanvas['canvasEntrega'].firmado) { alert('Dibuja la firma digital antes de entregar.'); return; }
+        const res = await apiFetch('/api/prestamos/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                herramienta: document.getElementById('p_herramienta').value,
+                contratista: document.getElementById('p_contratista').value,
+                obra_destino: document.getElementById('p_obra').value,
+                dias_arriendo: document.getElementById('p_dias').value,
+                fecha_devolucion_esperada: document.getElementById('p_fecha_limite').value,
+                estado_pago: document.getElementById('p_estado_pago').value,
+                firma_digital_entrega: document.getElementById('canvasEntrega').toDataURL('image/png')
+            })
+        });
+        if (res.ok) { e.target.reset(); limpiarCanvas('canvasEntrega'); cargarTodo(); alert('✅ Contrato registrado.'); }
+        else alert('❌ ' + JSON.stringify(await res.json()));
+    }
+
+    async function confirmarPagoAdmin(id) {
+        await apiFetch(`/api/prestamos/${id}/confirmar_pago/`, { method: 'POST' });
+        cargarTodo();
+    }
+
+    function abrirModalDevolucion(id) {
+        document.getElementById('dev_prestamo_id').value = id;
+        limpiarCanvas('canvasDevolucion');
+        new bootstrap.Modal(document.getElementById('modalDevolucion')).show();
+    }
+
+    async function confirmarDevolucion() {
+        if (!estadoCanvas['canvasDevolucion'].firmado) { alert('La firma digital de devolución es obligatoria.'); return; }
+        const id = document.getElementById('dev_prestamo_id').value;
+        const res = await apiFetch(`/api/prestamos/${id}/registrar_devolucion/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                horas_usadas_en_prestamo: document.getElementById('dev_horas').value,
+                bodega_retorno: document.getElementById('dev_bodega').value,
+                firma_digital_devolucion: document.getElementById('canvasDevolucion').toDataURL('image/png')
+            })
+        });
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('modalDevolucion')).hide();
+            cargarTodo();
+        }
+    }
+
+    async function ejecutarBarridoMorosidad() {
+        const data = await (await apiFetch('/api/prestamos/verificar_alertas_morosidad/', { method: 'POST' })).json();
+        cargarTodo();
+        alert(`🚨 Barrido ejecutado:\n- Contratos en mora: ${data.prestamos_en_mora}\n- Nuevos clientes bloqueados: ${data.nuevos_contratistas_bloqueados}`);
+    }
+
+    async function crearMantenimiento(e) {
+        e.preventDefault();
+        const res = await apiFetch('/api/mantenimientos/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                herramienta: document.getElementById('m_herramienta').value,
+                tipo: document.getElementById('m_tipo').value,
+                tecnico_responsable: document.getElementById('m_tecnico').value,
+                costo: document.getElementById('m_costo').value,
+                descripcion_trabajo: document.getElementById('m_desc').value
+            })
+        });
+        if (res.ok) { e.target.reset(); cargarTodo(); }
+    }
+
+    async function completarMantenimiento(id) {
+        await apiFetch(`/api/mantenimientos/${id}/completar/`, { method: 'POST' });
+        cargarTodo();
+    }
+
+    async function generarRespaldoS3() {
+        const res = await apiFetch('/api/respaldo-s3/', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok) {
+            alert(`✅ ${data.mensaje}\nArchivo: ${data.objeto_s3}`);
+            window.open(data.url_prefirmada, '_blank');
+        } else {
+            alert('Aviso S3: ' + (data.error || JSON.stringify(data)));
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        inicializarCanvas('canvasEntrega');
+        inicializarCanvas('canvasDevolucion');
+        cargarTodo();
+    });
+</script>
+</body>
+</html>

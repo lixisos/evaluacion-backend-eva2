@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildCorp | Arriendo de Maquinarias y Herramientas</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23101e31'/%3E%3Cpath d='M8 25C8 17.5 13.5 12 20 12C26.5 12 32 17.5 32 25H8Z' fill='%23f5b800'/%3E%3Crect x='18' y='10' width='4' height='11' rx='2' fill='%23ffd447'/%3E%3Cpath d='M5 25H35C36.1 25 37 25.9 37 27C37 28.1 36.1 29 35 29H5C3.9 29 3 28.1 3 27C3 25.9 3.9 25 5 25Z' fill='%23f5b800'/%3E%3C/svg%3E">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bc-navy: #101e31;
+            --bc-navy-light: #182b45;
+            --bc-gold: #f5b800;
+            --bc-gold-hover: #dfa700;
+            --bc-bg: #f5f7fa;
+        }
+        body {
+            background-color: var(--bc-bg);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #1e293b;
+        }
+
+        /* NAVBAR */
+        .navbar-buildcorp {
+            background-color: var(--bc-navy);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px 0;
+        }
+        .navbar-brand-text {
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+        .navbar-brand-text span {
+            color: var(--bc-gold);
+        }
+        .nav-link-custom {
+            color: #e2e8f0 !important;
+            font-weight: 500;
+            padding: 8px 14px !important;
+            position: relative;
+            transition: color 0.2s;
+        }
+        .nav-link-custom:hover, .nav-link-custom.active {
+            color: #ffffff !important;
+        }
+        .nav-link-custom.active::after {
+            content: "";
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 2px;
+            height: 3px;
+            background-color: var(--bc-gold);
+            border-radius: 2px;
+        }
+        .btn-bc-gold {
+            background-color: var(--bc-gold);
+            color: #101e31;
+            font-weight: 700;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 18px;
+            transition: all 0.2s;
+        }
+        .btn-bc-gold:hover {
+            background-color: var(--bc-gold-hover);
+            color: #101e31;
+            transform: translateY(-1px);
+        }
+        .btn-bc-outline {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            font-weight: 600;
+            border-radius: 6px;
+            padding: 8px 18px;
+            transition: all 0.2s;
+        }
+        .btn-bc-outline:hover {
+            background-color: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border-color: #ffffff;
+        }
+
+        /* HERO CON CORTE DIAGONAL */
+        .hero-wrapper {
+            position: relative;
+            background: linear-gradient(90deg, var(--bc-navy) 0%, var(--bc-navy-light) 100%),
+                        url('https://images.unsplash.com/photo-1581094288338-2314dddb7ece?auto=format&fit=crop&w=1600&q=80') center right / cover no-repeat;
+            min-height: 470px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+        .hero-bg-photo {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 62%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1581094288338-2314dddb7ece?auto=format&fit=crop&w=1500&q=80') center center / cover no-repeat;
+            z-index: 1;
+        }
+        .hero-diagonal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0d192b 0%, #13253e 100%);
+            clip-path: polygon(0 0, 58% 0, 44% 100%, 0% 100%);
+            z-index: 2;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            padding: 55px 0;
+        }
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.12;
+            color: #ffffff;
+        }
+        .hero-title span {
+            color: var(--bc-gold);
+        }
+        .hero-subtitle {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+            max-width: 480px;
+        }
+        .hero-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #f1f5f9;
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+        .hero-feature-icon {
+            color: var(--bc-gold);
+            font-size: 1.45rem;
+        }
+
+        @media (max-width: 991px) {
+            .hero-diagonal-overlay {
+                clip-path: none;
+                background: rgba(16, 30, 49, 0.92);
+            }
+            .hero-bg-photo { width: 100%; }
+            .hero-title { font-size: 2.25rem; }
+        }
+
+        /* SECCIÓN CATEGORÍAS PRINCIPALES */
+        .section-title-bar {
+            width: 65px;
+            height: 4px;
+            background-color: var(--bc-gold);
+            border-radius: 2px;
+            margin-top: 8px;
+            margin-bottom: 26px;
+        }
+        .cat-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        .cat-card:hover, .cat-card.selected {
+            transform: translateY(-4px);
+            border-color: var(--bc-gold);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.10);
+        }
+        .cat-illustration {
+            height: 115px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        /* TARJETAS EQUIPOS API */
+        .equipo-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            background: #ffffff;
+        }
+        .equipo-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+        }
+
+        footer {
+            background-color: var(--bc-navy);
+            color: #94a3b8;
+            padding: 28px 0;
+            margin-top: 70px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-buildcorp sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+            <!-- Icono Casco / Excavadora BuildCorp -->
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                <path d="M8 24C8 16.5 13.5 11 20 11C26.5 11 32 16.5 32 24H8Z" fill="#f5b800"/>
+                <rect x="18" y="9" width="4" height="11" rx="2" fill="#ffd447"/>
+                <path d="M5 24H35C36.1 24 37 24.9 37 26C37 27.1 36.1 28 35 28H5C3.9 28 3 27.1 3 26C3 24.9 3.9 24 5 24Z" fill="#f5b800"/>
+            </svg>
+            <span class="navbar-brand-text">Build<span>Corp</span></span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarClient">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarClient">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
+                <li class="nav-item">
+                    <a class="nav-link nav-link-custom active" href="#">Inicio</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-link-custom" href="#catalogo">Catálogo</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-link-custom" href="#mis-arriendos" data-bs-toggle="modal" data-bs-target="#modalMisArriendos">Mis Arriendos</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-link-custom" href="#contacto">Contacto</a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="login.html" class="btn btn-bc-outline">
+                    <i class="bi bi-person me-1"></i> Iniciar Sesión
+                </a>
+                <button type="button" class="btn btn-bc-gold" data-bs-toggle="modal" data-bs-target="#modalRegistroCliente">
+                    Registrarse
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- PORTADA HERO DIAGONAL -->
+<header class="hero-wrapper">
+    <div class="hero-bg-photo"></div>
+    <div class="hero-diagonal-overlay"></div>
+    <div class="container hero-content">
+        <div class="row">
+            <div class="col-lg-6">
+                <h1 class="hero-title mb-3">
+                    Arriendo de<br>
+                    Maquinarias y<br>
+                    <span>Herramientas</span>
+                </h1>
+                <p class="hero-subtitle mb-4">
+                    Soluciones confiables para tus proyectos de construcción, obras y mantenimiento.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 mb-5">
+                    <a href="#catalogo" class="btn btn-bc-gold btn-lg px-4">
+                        <i class="bi bi-search me-2"></i>Ver Catálogo
+                    </a>
+                    <button type="button" class="btn btn-bc-outline btn-lg px-4" data-bs-toggle="modal" data-bs-target="#modalCotizar">
+                        Solicitar Cotización
+                    </button>
+                </div>
+
+                <div class="row g-3 pt-1">
+                    <div class="col-4">
+                        <div class="hero-feature-item">
+                            <i class="bi bi-calendar-check hero-feature-icon"></i>
+                            <span>Arriendos<br>Flexibles</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="hero-feature-item">
+                            <i class="bi bi-shield-check hero-feature-icon"></i>
+                            <span>Equipos<br>Certificados</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="hero-feature-item">
+                            <i class="bi bi-headset hero-feature-icon"></i>
+                            <span>Asesoría<br>Especializada</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- CATEGORÍAS PRINCIPALES -->
+<section class="container my-5">
+    <div class="d-flex justify-content-between align-items-end">
+        <div>
+            <h2 class="fw-bold mb-0" style="color: var(--bc-navy);">Categorías Principales</h2>
+            <div class="section-title-bar"></div>
+        </div>
+        <button id="btnLimpiarCategoria" class="btn btn-sm btn-outline-secondary d-none mb-4" onclick="seleccionarCategoria('')">
+            Mostrar todas las categorías
+        </button>
+    </div>
+
+    <div class="row g-4">
+        <!-- Card 1: Maquinarias Pesadas -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="cat-card" id="cat-Maquinaria" onclick="seleccionarCategoria('Maquinaria')">
+                <div class="cat-illustration">
+                    <svg width="115" height="95" viewBox="0 0 120 100" fill="none">
+                        <rect x="22" y="68" width="54" height="14" rx="7" fill="#1e293b"/>
+                        <circle cx="31" cy="75" r="4" fill="#94a3b8"/>
+                        <circle cx="49" cy="75" r="4" fill="#94a3b8"/>
+                        <circle cx="67" cy="75" r="4" fill="#94a3b8"/>
+                        <rect x="26" y="42" width="38" height="24" rx="4" fill="#f5b800"/>
+                        <rect x="42" y="46" width="18" height="14" rx="2" fill="#bae6fd"/>
+                        <path d="M64 52L86 24L104 48" stroke="#f5b800" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M98 48H112L108 62H96L98 48Z" fill="#334155"/>
+                    </svg>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-1" style="color: var(--bc-navy);">Maquinarias Pesadas</h6>
+                        <p class="text-muted small mb-0">Excavadoras, retroexcavadoras, minicargadores.</p>
+                    </div>
+                    <i class="bi bi-chevron-right fw-bold text-dark ms-2"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Construcción -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="cat-card" id="cat-Construccion" onclick="seleccionarCategoria('Construccion')">
+                <div class="cat-illustration">
+                    <svg width="115" height="95" viewBox="0 0 120 100" fill="none">
+                        <path d="M35 80L50 55L75 78" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+                        <circle cx="76" cy="78" r="8" fill="#1e293b"/>
+                        <circle cx="76" cy="78" r="3" fill="#cbd5e1"/>
+                        <ellipse cx="58" cy="44" rx="22" ry="18" transform="rotate(-28 58 44)" fill="#ea580c"/>
+                        <path d="M40 32L74 56" stroke="#1e293b" stroke-width="4"/>
+                        <circle cx="35" cy="48" r="10" stroke="#334155" stroke-width="4"/>
+                    </svg>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-1" style="color: var(--bc-navy);">Construcción</h6>
+                        <p class="text-muted small mb-0">Hormigoneras, compactadoras, vibradores.</p>
+                    </div>
+                    <i class="bi bi-chevron-right fw-bold text-dark ms-2"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Herramientas Eléctricas -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="cat-card" id="cat-Electrica" onclick="seleccionarCategoria('Electrica')">
+                <div class="cat-illustration">
+                    <svg width="115" height="95" viewBox="0 0 120 100" fill="none">
+                        <rect x="34" y="24" width="46" height="22" rx="5" fill="#f5b800"/>
+                        <rect x="80" y="29" width="12" height="12" rx="2" fill="#334155"/>
+                        <path d="M92 35H108" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M46 46L41 74H55L60 46H46Z" fill="#1e293b"/>
+                        <rect x="36" y="74" width="24" height="9" rx="2" fill="#f5b800"/>
+                    </svg>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-1" style="color: var(--bc-navy);">Herramientas Eléctricas</h6>
+                        <p class="text-muted small mb-0">Taladros, esmeriles, sierras, rotomartillos.</p>
+                    </div>
+                    <i class="bi bi-chevron-right fw-bold text-dark ms-2"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 4: Equipos de Apoyo -->
+        <div class="col-sm-6 col-lg-3">
+            <div class="cat-card" id="cat-Apoyo" onclick="seleccionarCategoria('Apoyo')">
+                <div class="cat-illustration">
+                    <svg width="115" height="95" viewBox="0 0 120 100" fill="none">
+                        <rect x="28" y="26" width="64" height="48" rx="6" stroke="#1e293b" stroke-width="5" fill="none"/>
+                        <rect x="34" y="34" width="52" height="32" rx="3" fill="#f5b800"/>
+                        <rect x="40" y="40" width="22" height="20" rx="2" fill="#1e293b"/>
+                        <circle cx="74" cy="46" r="4" fill="#1e293b"/>
+                        <circle cx="74" cy="56" r="4" fill="#1e293b"/>
+                        <circle cx="38" cy="78" r="6" fill="#1e293b"/>
+                        <circle cx="82" cy="78" r="6" fill="#1e293b"/>
+                    </svg>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-1" style="color: var(--bc-navy);">Equipos de Apoyo</h6>
+                        <p class="text-muted small mb-0">Generadores, compresores, torres de iluminación.</p>
+                    </div>
+                    <i class="bi bi-chevron-right fw-bold text-dark ms-2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CATÁLOGO DISPONIBLE EN TIEMPO REAL (CONECTADO A DJANGO REST API) -->
+<section class="container my-5" id="catalogo">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="fw-bold mb-0" style="color: var(--bc-navy);">Catálogo de Flota en Tiempo Real</h3>
+            <div class="section-title-bar mb-2"></div>
+        </div>
+        <div class="d-flex gap-3 text-center">
+            <div class="bg-white px-3 py-2 rounded border shadow-sm">
+                <span class="fw-bold fs-5 text-dark" id="kpiTotal">0</span>
+                <small class="d-block text-muted">Total</small>
+            </div>
+            <div class="bg-white px-3 py-2 rounded border shadow-sm">
+                <span class="fw-bold fs-5 text-success" id="kpiDisp">0</span>
+                <small class="d-block text-muted">Disponibles</small>
+            </div>
+            <div class="bg-white px-3 py-2 rounded border shadow-sm">
+                <span class="fw-bold fs-5 text-primary" id="kpiObra">0</span>
+                <small class="d-block text-muted">En Obra</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRA DE FILTROS Y COTIZADOR DE DÍAS -->
+    <div class="row g-3 align-items-center mb-4 bg-white p-3 rounded-3 border shadow-sm">
+        <div class="col-md-5">
+            <label class="form-label small fw-bold mb-1">Buscar equipo o código interno</label>
+            <input type="text" id="buscadorTexto" class="form-control" placeholder="Ej: Rotomartillo, TAL-001, Generador..." oninput="filtrarCatalogo()">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold mb-1">Disponibilidad en bodega</label>
+            <select id="filtroEstado" class="form-select" onchange="filtrarCatalogo()">
+                <option value="">Todos los estados</option>
+                <option value="DISPONIBLE">Disponibles para retiro inmediato</option>
+                <option value="EN_USO">Actualmente en obra</option>
+                <option value="MANTENIMIENTO">En mantenimiento preventivo</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold mb-1">Calcular presupuesto (días)</label>
+            <input type="number" id="diasSimulacion" class="form-control" value="5" min="1" max="365" oninput="filtrarCatalogo()">
+        </div>
+    </div>
+
+    <div id="contenedorCards" class="row g-4"></div>
+</section>
+
+<!-- SECCIÓN CONTACTO Y ASESORÍA -->
+<section class="container my-5" id="contacto">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="row g-0">
+            <div class="col-lg-5 p-4 p-lg-5 text-white" style="background-color: var(--bc-navy);">
+                <h4 class="fw-bold text-warning mb-3">Asesoría Especializada en Terreno</h4>
+                <p class="text-light opacity-75 small mb-4">
+                    ¿Necesitas equipamiento continuo para una obra civil o licitación? Nuestro equipo técnico coordina entregas programadas y certificación preventiva.
+                </p>
+                <p class="small mb-2"><i class="bi bi-geo-alt-fill text-warning me-2"></i>Bodega Central: Parque Industrial, Temuco / Región de La Araucanía</p>
+                <p class="small mb-2"><i class="bi bi-telephone-fill text-warning me-2"></i>+56 45 2 890 400</p>
+                <p class="small mb-0"><i class="bi bi-envelope-fill text-warning me-2"></i>arriendos@buildcorp.cl</p>
+            </div>
+            <div class="col-lg-7 p-4 p-lg-5 bg-white">
+                <h5 class="fw-bold mb-3" style="color: var(--bc-navy);">Envíanos tu requerimiento de obra</h5>
+                <form onsubmit="enviarContacto(event)" class="row g-3">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" placeholder="Nombre o Empresa Subcontratista" required>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="email" class="form-control" placeholder="Correo electrónico corporativo" required>
+                    </div>
+                    <div class="col-12">
+                        <textarea class="form-control" rows="2" placeholder="Describe las herramientas o maquinarias que necesitas cotizar..." required></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-bc-gold px-4">Enviar Consulta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MODAL SOLICITAR COTIZACIÓN / RESERVA -->
+<div class="modal fade" id="modalCotizar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-white" style="background-color: var(--bc-navy);">
+                <h5 class="modal-title fw-bold text-warning">Solicitar Cotización / Reserva</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">Equipo seleccionado: <strong id="cotNombreEquipo">General / Flota Completa</strong></p>
+                <p class="mb-3" id="cotResumenPrecio">Completa los datos de tu obra para asignar disponibilidad.</p>
+                <form onsubmit="enviarSolicitudCliente(event)">
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">RUT Empresa Contratista</label>
+                        <input type="text" class="form-control" placeholder="76.543.210-K" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Obra de Destino</label>
+                        <input type="text" class="form-control" placeholder="Ej: Edificio Mirador - Piso 2" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Correo de Contacto</label>
+                        <input type="email" class="form-control" placeholder="obra@empresa.cl" required>
+                    </div>
+                    <button type="submit" class="btn btn-bc-gold w-100">Confirmar Solicitud</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL REGISTRO SUBCONTRATISTA -->
+<div class="modal fade" id="modalRegistroCliente" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-white" style="background-color: var(--bc-navy);">
+                <h5 class="modal-title fw-bold text-warning">Registro de Empresa Subcontratista</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted">Inscribe tu empresa para habilitar retiros rápidos en bodega y firma digital en terreno.</p>
+                <form onsubmit="registrarEmpresaCliente(event)">
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">RUT Empresa</label>
+                        <input type="text" class="form-control" placeholder="76.123.456-7" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Razón Social</label>
+                        <input type="text" class="form-control" placeholder="Constructora Cordillera SpA" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Responsable de Obra</label>
+                        <input type="text" class="form-control" placeholder="Nombre y Apellido" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Correo de Contacto</label>
+                        <input type="email" class="form-control" placeholder="contacto@empresa.cl" required>
+                    </div>
+                    <button type="submit" class="btn btn-bc-gold w-100">Solicitar Habilitación</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL MIS ARRIENDOS -->
+<div class="modal fade" id="modalMisArriendos" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-white" style="background-color: var(--bc-navy);">
+                <h5 class="modal-title fw-bold text-warning">Consulta de Mis Arriendos</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted">Si eres operador o administrador de bodega, inicia sesión con tu cuenta JWT para gestionar entregas, firmas digitales y devoluciones.</p>
+                <a href="login.html" class="btn btn-bc-gold w-100">Ir al Portal de Operadores (JWT)</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center">
+    <div class="container">
+        <p class="mb-1 fw-bold text-white">BuildCorp Chile — Arriendo de Maquinarias y Herramientas</p>
+        <small>Desarrollado por: <strong>Bastian Andres Fernandez Neira</strong> | Sección: <strong>AP-N4-C2</strong> | Año: <strong>2026</strong></small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="config.js"></script>
+<script>
+    let listaEquipos = [];
+    let categoriaSeleccionada = '';
+    let modalCotizarObj = null;
+
+    async function cargarCatalogoPublico() {
+        const contenedor = document.getElementById('contenedorCards');
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/catalogo-publico/`);
+            if (!res.ok) throw new Error('Error al consultar catálogo');
+            listaEquipos = await res.json();
+
+            document.getElementById('kpiTotal').textContent = listaEquipos.length;
+            document.getElementById('kpiDisp').textContent = listaEquipos.filter(e => e.estado === 'DISPONIBLE').length;
+            document.getElementById('kpiObra').textContent = listaEquipos.filter(e => e.estado === 'EN_USO').length;
+
+            filtrarCatalogo();
+        } catch (err) {
+            contenedor.innerHTML = `
+                <div class="col-12">
+                    <div class="alert alert-warning border">
+                        <strong>Sin conexión con la API (${API_BASE_URL}):</strong> Asegúrate de que el servidor Django esté corriendo en el puerto 8000 para ver el stock en tiempo real.
+                    </div>
+                </div>`;
+        }
+    }
+
+    function seleccionarCategoria(cat) {
+        categoriaSeleccionada = (categoriaSeleccionada === cat) ? '' : cat;
+        document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
+        const btnLimpiar = document.getElementById('btnLimpiarCategoria');
+
+        if (categoriaSeleccionada) {
+            const card = document.getElementById(`cat-${categoriaSeleccionada}`);
+            if (card) card.classList.add('selected');
+            btnLimpiar.classList.remove('d-none');
+            document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+        } else {
+            btnLimpiar.classList.add('d-none');
+        }
+        filtrarCatalogo();
+    }
+
+    function filtrarCatalogo() {
+        const texto = document.getElementById('buscadorTexto').value.toLowerCase();
+        const estado = document.getElementById('filtroEstado').value;
+        const dias = Math.max(1, parseInt(document.getElementById('diasSimulacion').value) || 1);
+        const contenedor = document.getElementById('contenedorCards');
+
+        const filtrados = listaEquipos.filter(e => {
+            const coincideTexto = e.nombre.toLowerCase().includes(texto) ||
+                                  e.codigo_interno.toLowerCase().includes(texto) ||
+                                  e.categoria.toLowerCase().includes(texto);
+            const coincideEstado = !estado || e.estado === estado;
+            const coincideCat = !categoriaSeleccionada ||
+                                e.categoria.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                                 .includes(categoriaSeleccionada.toLowerCase());
+            return coincideTexto && coincideEstado && coincideCat;
+        });
+
+        if (filtrados.length === 0) {
+            contenedor.innerHTML = `
+                <div class="col-12 text-center py-5 bg-white rounded-3 border">
+                    <p class="text-muted mb-2">No hay equipos registrados bajo este filtro en este momento.</p>
+                    <button class="btn btn-sm btn-bc-gold" onclick="seleccionarCategoria(''); document.getElementById('buscadorTexto').value=''; document.getElementById('filtroEstado').value=''; filtrarCatalogo();">Ver toda la flota</button>
+                </div>`;
+            return;
+        }
+
+        const badgeMap = {
+            'DISPONIBLE': '<span class="badge bg-success">Disponible</span>',
+            'EN_USO': '<span class="badge bg-primary">En Obra</span>',
+            'MANTENIMIENTO': '<span class="badge bg-warning text-dark">En Taller</span>'
+        };
+
+        contenedor.innerHTML = filtrados.map(e => {
+            const tarifa = parseFloat(e.tarifa_diaria) || 0;
+            const totalEstimado = tarifa * dias;
+            const disponible = e.estado === 'DISPONIBLE';
+            return `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card equipo-card shadow-sm h-100">
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge text-dark fw-bold" style="background-color: var(--bc-gold);">${e.codigo_interno}</span>
+                                ${badgeMap[e.estado] || ''}
+                            </div>
+                            <h5 class="fw-bold mb-1" style="color: var(--bc-navy);">${e.nombre}</h5>
+                            <p class="text-muted small mb-2">Categoría: ${e.categoria}</p>
+                            <p class="small mb-3"><i class="bi bi-geo-alt text-warning me-1"></i>Ubicación: <strong>${e.bodega_obra}</strong></p>
+
+                            <div class="mt-auto pt-3 border-top">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-muted small">Tarifa diaria:</span>
+                                    <span class="fw-bold">$${tarifa.toLocaleString('es-CL')} / día</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-3 p-2 rounded" style="background-color: #f8fafc;">
+                                    <span class="small fw-bold">Presupuesto (${dias} días):</span>
+                                    <span class="fw-bold text-success">$${totalEstimado.toLocaleString('es-CL')}</span>
+                                </div>
+                                <button class="btn ${disponible ? 'btn-bc-gold' : 'btn-secondary'} w-100"
+                                    ${disponible ? '' : 'disabled'}
+                                    onclick="abrirCotizacion('${e.nombre}', ${dias}, ${totalEstimado})">
+                                    ${disponible ? 'Solicitar Retiro en Bodega' : 'No disponible actualmente'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function abrirCotizacion(nombre, dias, total) {
+        document.getElementById('cotNombreEquipo').textContent = nombre;
+        document.getElementById('cotResumenPrecio').innerHTML = `Presupuesto estimado (${dias} días): <strong class="text-success fs-5">$${total.toLocaleString('es-CL')}</strong>`;
+        if (!modalCotizarObj) modalCotizarObj = new bootstrap.Modal(document.getElementById('modalCotizar'));
+        modalCotizarObj.show();
+    }
+
+    function enviarSolicitudCliente(e) {
+        e.preventDefault();
+        if (modalCotizarObj) modalCotizarObj.hide();
+        alert('✅ Solicitud de reserva enviada. Un bodeguero de BuildCorp validará el estado de tu empresa para coordinar el retiro.');
+    }
+
+    function registrarEmpresaCliente(e) {
+        e.preventDefault();
+        bootstrap.Modal.getInstance(document.getElementById('modalRegistroCliente')).hide();
+        alert('✅ Solicitud de alta enviada. Nuestro equipo comercial habilitará tu RUT para operar con firma digital en bodega.');
+    }
+
+    function enviarContacto(e) {
+        e.preventDefault();
+        e.target.reset();
+        alert('✅ Consulta enviada a BuildCorp Chile. Te responderemos a la brevedad.');
+    }
+
+    document.addEventListener('DOMContentLoaded', cargarCatalogoPublico);
+</script>
+</body>
+</html>

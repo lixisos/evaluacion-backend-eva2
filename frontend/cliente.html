@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Portal de Arriendos | BuildCorp</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23101e31'/%3E%3Cpath d='M8 25C8 17.5 13.5 12 20 12C26.5 12 32 17.5 32 25H8Z' fill='%23f5b800'/%3E%3Crect x='18' y='10' width='4' height='11' rx='2' fill='%23ffd447'/%3E%3Cpath d='M5 25H35C36.1 25 37 25.9 37 27C37 28.1 36.1 29 35 29H5C3.9 29 3 28.1 3 27C3 25.9 3.9 25 5 25Z' fill='%23f5b800'/%3E%3C/svg%3E">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bc-navy: #101e31;
+            --bc-gold: #f5b800;
+            --bc-gold-hover: #dfa700;
+            --bc-bg: #f4f6f9;
+        }
+        body { background-color: var(--bc-bg); font-family: 'Segoe UI', system-ui, sans-serif; color: #1e293b; }
+        .navbar-bc { background-color: var(--bc-navy); padding: 14px 0; }
+        .brand-text { font-size: 1.5rem; font-weight: 800; color: #fff; text-decoration: none; }
+        .brand-text span { color: var(--bc-gold); }
+        .btn-bc-gold { background-color: var(--bc-gold); color: #101e31; font-weight: 700; border: none; border-radius: 8px; }
+        .btn-bc-gold:hover { background-color: var(--bc-gold-hover); color: #101e31; }
+        .panel-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
+        .signature-pad { border: 2px dashed #64748b; background: #fff; border-radius: 8px; cursor: crosshair; }
+        .equipo-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; transition: transform 0.2s, box-shadow 0.2s; }
+        .equipo-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.07); }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-bc sticky-top shadow-sm">
+    <div class="container">
+        <a class="brand-text d-flex align-items-center gap-2" href="cliente.html">
+            <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+                <path d="M8 24C8 16.5 13.5 11 20 11C26.5 11 32 16.5 32 24H8Z" fill="#f5b800"/>
+                <rect x="18" y="9" width="4" height="11" rx="2" fill="#ffd447"/>
+                <path d="M5 24H35C36.1 24 37 24.9 37 26C37 27.1 36.1 28 35 28H5C3.9 28 3 27.1 3 26C3 24.9 3.9 24 5 24Z" fill="#f5b800"/>
+            </svg>
+            Build<span>Corp</span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="#catalogoCliente" class="text-light text-decoration-none small fw-semibold d-none d-md-inline">Catálogo</a>
+            <a href="#seccionContratos" class="text-light text-decoration-none small fw-semibold d-none d-md-inline">Contratos y Documentos</a>
+            <span class="badge bg-warning text-dark px-2 py-1"><i class="bi bi-cart3 me-1"></i><span id="badgeCarritoNav">0</span></span>
+            <span class="text-white small fw-semibold"><i class="bi bi-person-circle text-warning me-1"></i><span id="navNombreCliente">Cliente</span></span>
+            <button onclick="cerrarSesion()" class="btn btn-outline-light btn-sm">Salir</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <div id="alertaMorosidadCliente" class="alert alert-danger d-none shadow-sm">
+        <strong><i class="bi bi-exclamation-triangle-fill me-1"></i>Cuenta con restricción por morosidad:</strong> Tienes arriendos vencidos o impagos. Regulariza tus contratos pendientes para habilitar nuevos retiros.
+    </div>
+
+    <!-- FILA SUPERIOR: SALUDO + BUSCADOR + MIS ARRIENDOS RÁPIDOS (IZQ) Y CARRITO (DER) -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <h1 class="fw-bold mb-1" style="color: var(--bc-navy);">Hola, <span id="saludoCliente">Cliente</span></h1>
+            <p class="text-muted small mb-3" id="subtituloEmpresa">Gestiona tus arriendos, contratos con firma digital y estado de pagos.</p>
+
+            <!-- Buscador principal -->
+            <div class="input-group input-group-lg shadow-sm mb-4">
+                <input type="text" id="buscadorPrincipal" class="form-control border-0" placeholder="¿Qué maquinaria o herramienta necesitas hoy? (Ej: Excavadora, Rotomartillo...)" oninput="filtrarEquiposCliente()">
+                <button class="btn btn-bc-gold px-4" type="button" onclick="filtrarEquiposCliente()"><i class="bi bi-search"></i></button>
+            </div>
+
+            <!-- Tarjeta Resumen Mis Arriendos -->
+            <div class="panel-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--bc-navy);">Mis Arriendos Recientes</h5>
+                    <a href="#seccionContratos" class="small fw-bold text-decoration-none" style="color: #0284c7;">Ver todos los contratos →</a>
+                </div>
+                <div id="resumenArriendosGrid" class="row g-3"></div>
+            </div>
+        </div>
+
+        <!-- CARRITO DE ARRIENDO -->
+        <div class="col-lg-4">
+            <div class="panel-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--bc-navy);">Tu Carrito de Arriendo</h5>
+                    <span class="badge bg-light text-dark border" id="contadorArticulos">0 artículos</span>
+                </div>
+
+                <div id="listaCarrito" class="flex-grow-1 mb-3"></div>
+
+                <div class="border-top pt-3 mt-auto">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-muted">Total Estimado:</span>
+                        <span class="fw-bold fs-4 text-success" id="totalCarrito">$0</span>
+                    </div>
+                    <button id="btnProcederArriendo" class="btn btn-bc-gold w-100 py-2" onclick="abrirModalCheckout()" disabled>
+                        Proceder al Arriendo / Generar Contrato
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILA INFERIOR: CONTRATOS Y DOCUMENTOS (IZQ) + CATÁLOGO RECOMENDADO (DER) -->
+    <div class="row g-4" id="seccionContratos">
+        <div class="col-lg-4">
+            <div class="panel-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="color: var(--bc-navy);">Mis Contratos y Pagos</h5>
+                    <select id="filtroContratoCliente" class="form-select form-select-sm w-auto" onchange="renderizarContratosCliente()">
+                        <option value="">Todos</option>
+                        <option value="IMPAGO">Impagos</option>
+                        <option value="POR_FIRMAR">Por Firmar</option>
+                        <option value="ACTIVO">Activos</option>
+                    </select>
+                </div>
+                <div id="listaContratosDetallada" class="d-flex flex-column gap-3"></div>
+            </div>
+        </div>
+
+        <div class="col-lg-8" id="catalogoCliente">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h4 class="fw-bold mb-0" style="color: var(--bc-navy);">Catálogo de Equipos Disponibles</h4>
+                <div class="d-flex gap-2">
+                    <select id="filtroCategoriaCliente" class="form-select form-select-sm" onchange="filtrarEquiposCliente()">
+                        <option value="">Todas las categorías</option>
+                        <option value="Maquinaria">Maquinaria Pesada</option>
+                        <option value="Construccion">Construcción</option>
+                        <option value="Electrica">Herramientas Eléctricas</option>
+                        <option value="Apoyo">Equipos de Apoyo</option>
+                    </select>
+                </div>
+            </div>
+            <div id="gridCatalogoCliente" class="row g-3"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CHECKOUT CARRITO + FIRMA DIGITAL + OPCIÓN DE PAGO -->
+<div class="modal fade" id="modalCheckout" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white" style="background-color: var(--bc-navy);">
+                <h5 class="modal-title fw-bold text-warning">Formalizar Contrato de Arriendo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Obra de Destino / Faena</label>
+                        <input type="text" id="chk_obra" class="form-control mb-3" placeholder="Ej: Edificio Costanera - Sector B" required>
+
+                        <label class="form-label small fw-bold">Modalidad de Pago del Contrato</label>
+                        <div class="form-check border rounded p-2 mb-2">
+                            <input class="form-check-input ms-1" type="radio" name="modoPago" id="pagoAhora" value="true" checked>
+                            <label class="form-check-label ms-2 small fw-bold" for="pagoAhora">
+                                Pagar ahora en línea (Contrato queda PAGADO)
+                            </label>
+                        </div>
+                        <div class="form-check border rounded p-2 mb-3">
+                            <input class="form-check-input ms-1" type="radio" name="modoPago" id="pagoPendiente" value="false">
+                            <label class="form-check-label ms-2 small fw-bold text-danger" for="pagoPendiente">
+                                Generar contrato con Pago Pendiente (Transferencia / Factura)
+                            </label>
+                        </div>
+
+                        <div class="alert alert-light border small mb-0">
+                            Total a contratar: <strong class="fs-5 text-success" id="chk_total">$0</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold d-block">Firma Digital del Contrato (Opcional ahora o firmar después):</label>
+                        <canvas id="canvasCheckout" width="350" height="150" class="signature-pad w-100"></canvas>
+                        <button type="button" class="btn btn-outline-secondary btn-sm mt-1" onclick="limpiarCanvas('canvasCheckout')">Limpiar Firma</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-bc-gold px-4" onclick="confirmarArriendoCarrito()">Confirmar y Generar Contrato</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL FIRMAR CONTRATO PENDIENTE -->
+<div class="modal fade" id="modalFirmarContrato" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white" style="background-color: var(--bc-navy);">
+                <h5 class="modal-title fw-bold text-warning">Firmar Contrato Digitalmente</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="firmar_contrato_id">
+                <p class="small text-muted">Dibuja tu firma para validar legalmente el retiro del equipo en bodega.</p>
+                <canvas id="canvasFirmarSolo" width="420" height="150" class="signature-pad w-100"></canvas>
+                <button type="button" class="btn btn-outline-secondary btn-sm mt-2" onclick="limpiarCanvas('canvasFirmarSolo')">Limpiar Firma</button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-bc-gold w-100" onclick="enviarFirmaContrato()">Guardar Firma y Activar Contrato</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL VER / IMPRIMIR CONTRATO LEGAL -->
+<div class="modal fade" id="modalVerContrato" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-warning">
+                <h5 class="modal-title fw-bold">Documento de Contrato de Arriendo BuildCorp</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4" id="contenidoContratoImprimible"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-dark" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir / Guardar PDF</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="config.js"></script>
+<script>
+    let perfilCliente = null;
+    let equiposCatalogo = [];
+    let contratosCliente = [];
+    let carrito = JSON.parse(localStorage.getItem('buildcorp_carrito') || '[]');
+    const estadoCanvas = {};
+
+    function getToken() { return localStorage.getItem('buildcorp_access_token'); }
+    function cerrarSesion() {
+        localStorage.removeItem('buildcorp_access_token');
+        localStorage.removeItem('buildcorp_refresh_token');
+        window.location.href = 'login.html';
+    }
+
+    async function apiFetch(endpoint, options = {}) {
+        const token = getToken();
+        if (!token) { window.location.href = 'login.html'; return; }
+        const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+            ...options,
+            headers: { 'Authorization': `Bearer ${token}`, ...(options.headers || {}) }
+        });
+        if (res.status === 401) { cerrarSesion(); throw new Error('Sesión expirada'); }
+        return res;
+    }
+
+    function inicializarCanvas(id) {
+        const canvas = document.getElementById(id);
+        const ctx = canvas.getContext('2d');
+        ctx.strokeStyle = '#101e31';
+        ctx.lineWidth = 2.3;
+        ctx.lineCap = 'round';
+        estadoCanvas[id] = { dibujando: false, firmado: false };
+
+        const pos = (e) => {
+            const r = canvas.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+        };
+        canvas.addEventListener('mousedown', (e) => { e.preventDefault(); estadoCanvas[id].dibujando = true; estadoCanvas[id].firmado = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+        canvas.addEventListener('mousemove', (e) => { if (!estadoCanvas[id].dibujando) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+        window.addEventListener('mouseup', () => { estadoCanvas[id].dibujando = false; });
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); estadoCanvas[id].dibujando = true; estadoCanvas[id].firmado = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => { if (!estadoCanvas[id].dibujando) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+        window.addEventListener('touchend', () => { estadoCanvas[id].dibujando = false; });
+    }
+
+    function limpiarCanvas(id) {
+        const c = document.getElementById(id);
+        c.getContext('2d').clearRect(0, 0, c.width, c.height);
+        if (estadoCanvas[id]) estadoCanvas[id].firmado = false;
+    }
+
+    async function cargarDatosCliente() {
+        const resPerfil = await apiFetch('/api/perfil/');
+        perfilCliente = await resPerfil.json();
+        if (perfilCliente.is_staff) {
+            window.location.href = 'panel.html';
+            return;
+        }
+        document.getElementById('navNombreCliente').textContent = perfilCliente.nombre_completo;
+        document.getElementById('saludoCliente').textContent = perfilCliente.nombre_completo;
+        document.getElementById('subtituloEmpresa').textContent = `Empresa: ${perfilCliente.empresa} (${perfilCliente.rut})`;
+        if (perfilCliente.bloqueado_por_morosidad) {
+            document.getElementById('alertaMorosidadCliente').classList.remove('d-none');
+        }
+
+        const resCat = await fetch(`${API_BASE_URL}/api/catalogo-publico/`);
+        equiposCatalogo = await resCat.json();
+        filtrarEquiposCliente();
+
+        const resPrestamos = await apiFetch('/api/prestamos/');
+        contratosCliente = await resPrestamos.json();
+        renderizarContratosCliente();
+        renderizarCarrito();
+    }
+
+    function filtrarEquiposCliente() {
+        const q = document.getElementById('buscadorPrincipal').value.toLowerCase();
+        const cat = document.getElementById('filtroCategoriaCliente').value.toLowerCase();
+        const grid = document.getElementById('gridCatalogoCliente');
+
+        const filtrados = equiposCatalogo.filter(e => {
+            const matchText = e.nombre.toLowerCase().includes(q) || e.codigo_interno.toLowerCase().includes(q) || e.categoria.toLowerCase().includes(q);
+            const matchCat = !cat || e.categoria.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(cat);
+            return matchText && matchCat;
+        });
+
+        grid.innerHTML = filtrados.map(e => {
+            const disp = e.estado === 'DISPONIBLE';
+            const tarifa = parseFloat(e.tarifa_diaria) || 0;
+            return `
+                <div class="col-md-6">
+                    <div class="equipo-card p-3 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-dark text-warning">${e.codigo_interno}</span>
+                            <span class="badge ${disp ? 'bg-success' : 'bg-secondary'}">${e.estado_display}</span>
+                        </div>
+                        <h6 class="fw-bold mb-1" style="color: var(--bc-navy);">${e.nombre}</h6>
+                        <p class="fw-bold text-dark mb-1">$${tarifa.toLocaleString('es-CL')} <small class="text-muted fw-normal">/ día</small></p>
+                        <p class="small text-muted mb-3">Categoría: ${e.categoria} • Ubicación: ${e.bodega_obra}</p>
+                        <div class="mt-auto d-flex gap-2">
+                            <input type="number" id="dias_${e.id}" class="form-control form-control-sm" value="3" min="1" max="180" style="width: 75px;" title="Días de arriendo">
+                            <button class="btn ${disp ? 'btn-bc-gold' : 'btn-secondary'} btn-sm flex-grow-1" ${disp ? '' : 'disabled'} onclick="agregarAlCarrito(${e.id})">
+                                <i class="bi bi-plus-lg"></i> Agregar al Carrito
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function agregarAlCarrito(id) {
+        const equipo = equiposCatalogo.find(e => e.id === id);
+        if (!equipo) return;
+        const dias = Math.max(1, parseInt(document.getElementById(`dias_${id}`).value) || 1);
+        const existente = carrito.find(item => item.herramienta_id === id);
+        if (existente) {
+            existente.dias = dias;
+        } else {
+            carrito.push({
+                herramienta_id: equipo.id,
+                codigo: equipo.codigo_interno,
+                nombre: equipo.nombre,
+                tarifa: parseFloat(equipo.tarifa_diaria) || 0,
+                dias: dias
+            });
+        }
+        guardarYRenderizarCarrito();
+    }
+
+    function quitarDelCarrito(id) {
+        carrito = carrito.filter(i => i.herramienta_id !== id);
+        guardarYRenderizarCarrito();
+    }
+
+    function guardarYRenderizarCarrito() {
+        localStorage.setItem('buildcorp_carrito', JSON.stringify(carrito));
+        renderizarCarrito();
+    }
+
+    function renderizarCarrito() {
+        const cont = document.getElementById('listaCarrito');
+        const btn = document.getElementById('btnProcederArriendo');
+        document.getElementById('badgeCarritoNav').textContent = carrito.length;
+        document.getElementById('contadorArticulos').textContent = `${carrito.length} artículo(s)`;
+
+        if (carrito.length === 0) {
+            cont.innerHTML = '<p class="text-muted small text-center py-4">Tu carrito está vacío. Agrega maquinarias o herramientas desde el catálogo.</p>';
+            document.getElementById('totalCarrito').textContent = '$0';
+            btn.disabled = true;
+            return;
+        }
+
+        let total = 0;
+        cont.innerHTML = carrito.map(item => {
+            const sub = item.tarifa * item.dias;
+            total += sub;
+            return `
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                        <div class="fw-bold small">${item.nombre}</div>
+                        <small class="text-muted">${item.dias} días × $${item.tarifa.toLocaleString('es-CL')} = <strong>$${sub.toLocaleString('es-CL')}</strong></small>
+                    </div>
+                    <button class="btn btn-sm btn-link text-danger p-0" onclick="quitarDelCarrito(${item.herramienta_id})"><i class="bi bi-x-lg"></i></button>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('totalCarrito').textContent = '$' + total.toLocaleString('es-CL');
+        btn.disabled = false;
+    }
+
+    function abrirModalCheckout() {
+        document.getElementById('chk_total').textContent = document.getElementById('totalCarrito').textContent;
+        limpiarCanvas('canvasCheckout');
+        new bootstrap.Modal(document.getElementById('modalCheckout')).show();
+    }
+
+    async function confirmarArriendoCarrito() {
+        const obra = document.getElementById('chk_obra').value.trim();
+        if (!obra) { alert('Indica la obra de destino.'); return; }
+        const pagarAhora = document.querySelector('input[name="modoPago"]:checked').value === 'true';
+        const firma = estadoCanvas['canvasCheckout'].firmado ? document.getElementById('canvasCheckout').toDataURL('image/png') : '';
+
+        const res = await apiFetch('/api/prestamos/checkout_carrito/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                items: carrito,
+                obra_destino: obra,
+                pagar_ahora: pagarAhora,
+                firma_digital_entrega: firma
+            })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            carrito = [];
+            guardarYRenderizarCarrito();
+            bootstrap.Modal.getInstance(document.getElementById('modalCheckout')).hide();
+            alert('✅ ' + data.mensaje);
+            cargarDatosCliente();
+        } else {
+            alert('❌ ' + (data.error || JSON.stringify(data)));
+        }
+    }
+
+    function renderizarContratosCliente() {
+        const filtro = document.getElementById('filtroContratoCliente').value;
+        const resumenGrid = document.getElementById('resumenArriendosGrid');
+        const listaDet = document.getElementById('listaContratosDetallada');
+
+        // 2 tarjetas superiores rápidas
+        resumenGrid.innerHTML = contratosCliente.slice(0, 2).map(c => `
+            <div class="col-md-6">
+                <div class="border rounded-3 p-3 bg-light h-100">
+                    <div class="d-flex justify-content-between">
+                        <strong class="small">${c.herramienta_nombre}</strong>
+                        <span class="badge ${c.estado_pago === 'PAGADO' ? 'bg-success' : 'bg-danger'}">${c.estado_pago_display}</span>
+                    </div>
+                    <small class="text-muted d-block mt-1">${c.dias_arriendo} días • Límite: ${c.fecha_devolucion_esperada}</small>
+                    <small class="d-block mt-1 fw-semibold">${c.firma_digital_entrega ? '✍️ Firmado' : '⚠️ Falta firma digital'}</small>
+                </div>
+            </div>
+        `).join('') || '<div class="col-12 text-muted small">Aún no registras arriendos.</div>';
+
+        const filtrados = contratosCliente.filter(c => {
+            if (filtro === 'IMPAGO') return c.estado_pago === 'PENDIENTE';
+            if (filtro === 'POR_FIRMAR') return !c.firma_digital_entrega;
+            if (filtro === 'ACTIVO') return c.estado === 'ACTIVO';
+            return true;
+        });
+
+        listaDet.innerHTML = filtrados.map(c => {
+            const pagado = c.estado_pago === 'PAGADO';
+            const firmado = Boolean(c.firma_digital_entrega);
+            return `
+                <div class="border rounded-3 p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <strong class="small">Contrato #${c.id} — ${c.herramienta_nombre}</strong>
+                        <span class="badge ${pagado ? 'bg-success' : 'bg-danger'}">${c.estado_pago_display}</span>
+                    </div>
+                    <div class="small text-muted mb-2">
+                        Obra: ${c.obra_destino} | Total: <strong>$${parseFloat(c.monto_total).toLocaleString('es-CL')}</strong><br>
+                        Entrega: ${c.fecha_entrega} → Límite: ${c.fecha_devolucion_esperada}
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-outline-dark btn-sm" onclick="verContratoPDF(${c.id})">📄 Ver Contrato</button>
+                        ${!firmado ? `<button class="btn btn-warning btn-sm fw-bold" onclick="abrirFirmarContrato(${c.id})">✍️ Firmar Digital</button>` : '<span class="badge bg-light text-success border align-self-center">✓ Firmado</span>'}
+                        ${!pagado ? `<button class="btn btn-success btn-sm" onclick="pagarContratoCliente(${c.id})">💳 Pagar Ahora</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('') || '<p class="text-muted small">Sin contratos bajo este filtro.</p>';
+    }
+
+    function abrirFirmarContrato(id) {
+        document.getElementById('firmar_contrato_id').value = id;
+        limpiarCanvas('canvasFirmarSolo');
+        new bootstrap.Modal(document.getElementById('modalFirmarContrato')).show();
+    }
+
+    async function enviarFirmaContrato() {
+        if (!estadoCanvas['canvasFirmarSolo'].firmado) { alert('Dibuja tu firma antes de guardar.'); return; }
+        const id = document.getElementById('firmar_contrato_id').value;
+        const firma = document.getElementById('canvasFirmarSolo').toDataURL('image/png');
+        const res = await apiFetch(`/api/prestamos/${id}/firmar_contrato/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ firma_digital_entrega: firma })
+        });
+        if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('modalFirmarContrato')).hide();
+            cargarDatosCliente();
+        }
+    }
+
+    async function pagarContratoCliente(id) {
+        if (!confirm('¿Confirmar pago electrónico del contrato?')) return;
+        const res = await apiFetch(`/api/prestamos/${id}/confirmar_pago/`, { method: 'POST' });
+        if (res.ok) cargarDatosCliente();
+    }
+
+    function verContratoPDF(id) {
+        const c = contratosCliente.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById('contenidoContratoImprimible').innerHTML = `
+            <div class="border p-4 rounded bg-white">
+                <div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+                    <div>
+                        <h4 class="fw-bold mb-0">CONTRATO DE ARRIENDO DE MAQUINARIA N° ${c.id}</h4>
+                        <small class="text-muted">BuildCorp Chile — Servicios Industriales y Construcción</small>
+                    </div>
+                    <span class="badge ${c.estado_pago === 'PAGADO' ? 'bg-success' : 'bg-danger'} fs-6 align-self-center">${c.estado_pago_display}</span>
+                </div>
+                <p class="small"><strong>Arrendatario:</strong> ${c.contratista_nombre} (RUT: ${c.contratista_rut}) — Responsable: ${c.responsable_obra}</p>
+                <p class="small"><strong>Equipo Arrendado:</strong> [${c.herramienta_codigo}] ${c.herramienta_nombre} (${c.herramienta_categoria})</p>
+                <p class="small"><strong>Obra de Destino:</strong> ${c.obra_destino}</p>
+                <p class="small"><strong>Plazo:</strong> Desde ${c.fecha_entrega} hasta ${c.fecha_devolucion_esperada} (${c.dias_arriendo} días)</p>
+                <p class="fs-5 fw-bold text-end border-top pt-2">Monto Total Contrato: $${parseFloat(c.monto_total).toLocaleString('es-CL')}</p>
+                <div class="mt-4 pt-3 border-top text-center">
+                    <p class="small fw-bold mb-1">Firma Digital del Responsable de Obra:</p>
+                    ${c.firma_digital_entrega ? `<img src="${c.firma_digital_entrega}" style="max-height:90px; border:1px solid #cbd5e1; padding:6px;">` : '<span class="text-danger small">Pendiente de firma digital</span>'}
+                </div>
+            </div>
+        `;
+        new bootstrap.Modal(document.getElementById('modalVerContrato')).show();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        inicializarCanvas('canvasCheckout');
+        inicializarCanvas('canvasFirmarSolo');
+        cargarDatosCliente();
+    });
+</script>
+</body>
+</html>
